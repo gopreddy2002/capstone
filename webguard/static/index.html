@@ -447,6 +447,21 @@ pre.code{
 .diff-new{border-left:5px solid var(--high-2);background:var(--high-bg)}
 .diff-fixed{border-left:5px solid var(--low-2);background:var(--low-bg)}
 .diff-same{border-left:5px solid var(--line-strong);background:var(--card-alt)}
+.mitre-tag{font-size:.69rem;font-weight:800;padding:2px 7px;border-radius:6px;background:rgba(225,29,72,0.10);color:var(--high);border:1px solid var(--high-border);text-decoration:none;white-space:nowrap}
+.mitre-tag:hover{background:var(--high-bg);text-decoration:underline}
+.mitre-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:start}
+.mitre-col{background:var(--card-alt);border:1px solid var(--line);border-radius:12px;padding:10px}
+.mitre-col-head{font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--fg);padding-bottom:7px;margin-bottom:8px;border-bottom:2px solid var(--brand-1);display:flex;justify-content:space-between;gap:4px}
+.mitre-cell{
+  width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--fg);
+  border-radius:9px;padding:8px 9px;margin-bottom:7px;cursor:pointer;font:inherit;transition:all .14s ease
+}
+.mitre-cell:hover{border-color:var(--brand-1);transform:translateY(-1px)}
+.mitre-cell.hit-low{border-left:4px solid var(--brand-1);background:var(--brand-soft)}
+.mitre-cell.hit-med{border-left:4px solid var(--med-2);background:var(--med-bg)}
+.mitre-cell.hit-high{border-left:4px solid var(--high-2);background:var(--high-bg)}
+.mitre-cell .mc-id{font-size:.71rem;font-weight:800;color:var(--brand-1);display:flex;justify-content:space-between;gap:4px}
+.mitre-cell .mc-name{font-size:.76rem;line-height:1.28;margin-top:2px;color:var(--fg-soft)}
 .tbl-sm select,.tbl-sm input{padding:5px 7px;font-size:.79rem;border-radius:7px}
 @media(max-width:980px){.grc-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -566,6 +581,10 @@ pre.code{
         <button class="tab-btn" type="button" data-tab="osint">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
           OSINT Recon
+        </button>
+        <button class="tab-btn" type="button" data-tab="mitre">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+          MITRE ATT&amp;CK
         </button>
       </div>
       <div class="nav-group">
@@ -1031,6 +1050,42 @@ pre.code{
       </section>
     </div>
 
+    <!-- MITRE ATT&CK RESEARCH TAB -->
+    <div id="tab-mitre" class="tab-panel">
+      <section class="kpi-grid">
+        <div class="kpi total"><div><div class="kpi-label">Tactics Covered</div><div class="kpi-val" id="m-tactics">0</div><div class="kpi-sub">Enterprise kill chain</div></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></svg></div></div>
+        <div class="kpi Medium"><div><div class="kpi-label">Techniques Mapped</div><div class="kpi-val" id="m-total">0</div><div class="kpi-sub">Verified ATT&amp;CK IDs</div></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div></div>
+        <div class="kpi High"><div><div class="kpi-label">Techniques Hit</div><div class="kpi-val" id="m-hit">0</div><div class="kpi-sub">Observed in your scans</div></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div></div>
+        <div class="kpi Low"><div><div class="kpi-label">Finding Links</div><div class="kpi-val" id="m-links">0</div><div class="kpi-sub" id="m-osint-sub">0 OSINT runs</div></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div></div>
+      </section>
+
+      <section class="card accent-top">
+        <div class="sec-head">
+          <h2>MITRE ATT&amp;CK Enterprise Matrix</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn" href="/api/mitre/navigator">Export Navigator Layer (.json)</a>
+            <a class="btn btn-sec" href="https://attack.mitre.org/" target="_blank" rel="noopener noreferrer">attack.mitre.org ↗</a>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="mitre-search" placeholder="Filter techniques (e.g. T1557, Cookie, TLS, DNS)…">
+        </div>
+        <div id="mitre-matrix" class="mitre-grid"></div>
+        <p class="note">Click any technique card to inspect description, detection hint, mitigation, and matching findings from your WebGuard scans. Exported JSON opens directly in the official ATT&amp;CK Navigator.</p>
+      </section>
+
+      <section id="mitre-detail"></section>
+
+      <section class="card">
+        <div class="sec-head"><h2>Verify Against Official STIX Bundle (Optional)</h2><span class="meta-chip">enterprise-attack.json</span></div>
+        <p class="note" style="margin:0 0 10px">Upload MITRE's official STIX <code>enterprise-attack.json</code> bundle to cross-check catalog counts offline and verify WebGuard's mapped technique IDs.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input type="file" id="stix-file" accept=".json" style="max-width:340px">
+          <span id="stix-msg" class="msg" style="margin:0"></span>
+        </div>
+      </section>
+    </div>
+
     <!-- TEMPLATES TAB -->
     <div id="tab-templates" class="tab-panel">
       <div class="grid-2">
@@ -1246,6 +1301,7 @@ const TAB_META={
   templates:['Passive Check Templates','Browse built-in rules and create custom same-origin passive checks.'],
   schedules:['Scheduled Monitors','Automate recurring passive scans and review monitor status.'],
   osint:['OSINT Reconnaissance','Keyless passive domain intel (crt.sh, RDAP/WHOIS, DNS) and ZAP JSON import.'],
+  mitre:['MITRE ATT&CK Research','Map passive findings & OSINT coverage to ATT&CK tactics, techniques, and Navigator layers.'],
   inspector:['HTTP Inspector','Send safe read-only GET, HEAD, or OPTIONS requests to inspect headers and TLS.'],
   decoder:['Encoder & Decoder','Transform Base64, URL, HTML, Hex values or read JWT payloads locally.'],
   sbom:['SBOM & Secret Hygiene','Generate CycloneDX 1.5 SBOMs and scan pasted manifests for masked secrets.'],
@@ -1303,6 +1359,7 @@ function switchTab(name){
   if(name==='templates')loadTemplates();
   if(name==='schedules')loadSchedules();
   if(name==='osint'){loadOsintTools();loadOsintHistory();}
+  if(name==='mitre'){loadMitre();}
   if(name==='grc')loadGrcOverview();
   if(name==='risks')loadRisks();
   if(name==='policies')loadPolicies();
@@ -1404,10 +1461,18 @@ function renderFindings(container,s){
     const body=el('div','',a,'finding-body');
     const ev=el('div','',body,'finding-box');el('b','Evidence:',ev);el('span',' '+f.evidence,ev);
     const fx=el('div','',body,'finding-box fix');el('b','Fix:',fx);el('span',' '+f.fix,fx);
-    if(f.controls){
+    if(f.controls||f.mitre){
       const pl=el('div','',body,'pill-list');
-      for(const [fw,codes] of Object.entries(f.controls)){
-        for(const code of codes)el('span',`${fw}: ${code}`,pl,'ctrl-tag');
+      if(f.mitre){
+        for(const mt of f.mitre){
+          const a=el('a',`ATT&CK ${mt.id}`,pl,'mitre-tag');
+          a.href=mt.url;a.target='_blank';a.rel='noopener noreferrer';a.title=`${mt.tactic_name}: ${mt.name}`;
+        }
+      }
+      if(f.controls){
+        for(const [fw,codes] of Object.entries(f.controls)){
+          for(const code of codes)el('span',`${fw}: ${code}`,pl,'ctrl-tag');
+        }
       }
     }
   }
@@ -2549,6 +2614,91 @@ async function loadAlertStatus(){
 }
 
 initAuth();
+
+// =====================================================================
+// MITRE ATT&CK Research Matrix & STIX Bundle Verification
+// =====================================================================
+let mitreData=null, mitreQuery='';
+
+function renderMitreMatrix(){
+  if(!mitreData)return;
+  const grid=$('mitre-matrix');grid.replaceChildren();
+  const q=mitreQuery.trim().toLowerCase();
+  for(const tac of mitreData.tactics||[]){
+    const techs=(tac.techniques||[]).filter(t=>!q||[t.id,t.name,t.tactic_name,t.description].some(v=>(v||'').toLowerCase().includes(q)));
+    if(q&&!techs.length)continue;
+    const col=el('div','',grid,'mitre-col');
+    const hd=el('div','',col,'mitre-col-head');
+    el('span',tac.name,hd);
+    el('span',String(tac.total_hits||0),hd);
+    for(const t of techs){
+      const cls=t.hits>=5?'hit-high':(t.hits>=2?'hit-med':(t.hits>=1||t.osint_active?'hit-low':''));
+      const btn=el('button','',col,`mitre-cell ${cls}`);btn.type='button';
+      btn.onclick=()=>openMitreDetail(t.id);
+      const idRow=el('div','',btn,'mc-id');
+      el('span',t.id,idRow);
+      el('span',t.hits>0?`${t.hits} hit${t.hits===1?'':'s'}`:(t.osint_active?'OSINT':'0'),idRow);
+      el('div',t.name,btn,'mc-name');
+    }
+  }
+}
+
+async function openMitreDetail(tid){
+  const box=$('mitre-detail');box.replaceChildren();
+  const r=await fetch('/api/mitre/techniques/'+encodeURIComponent(tid));
+  if(!r.ok)return;
+  const d=await r.json();
+  const card=el('div','',box,'card accent-top');
+  const hd=el('div','',card,'sec-head');
+  el('h2',`${d.id} — ${d.name}`,hd);
+  const lnk=el('a','Official MITRE Page ↗',hd,'btn btn-sec');
+  lnk.href=d.url;lnk.target='_blank';lnk.rel='noopener noreferrer';
+  el('span',`${d.tactic_id} • ${d.tactic_name} • ${d.hits} matching finding(s)`,card,'meta-chip');
+  el('p',d.description,card,'risk-reason').style.marginTop='10px';
+  const g2=el('div','',card,'grid-2');g2.style.marginTop='10px';
+  const c1=el('div','',g2,'finding-box');el('b','Detection in WebGuard:',c1);el('span',' '+d.detection,c1);
+  const c2=el('div','',g2,'finding-box fix');el('b','Mitigation:',c2);el('span',' '+d.mitigation,c2);
+  if((d.matches||[]).length){
+    el('div',`Linked Findings (${d.matches.length})`,card,'sub-label').style.marginTop='12px';
+    const tw=el('div','',card,'tbl-wrap');const tbl=el('table','',tw,'tbl');
+    const hr=el('tr','',tbl);['Scan','Target','Severity','Finding','Evidence'].forEach(h=>el('th',h,hr));
+    for(const m of d.matches){
+      const tr=el('tr','',tbl);
+      el('td',`#${m.scan_id}`,tr);el('td',m.target,tr);
+      el('td','',tr).append(el('span',m.severity,null,'badge-sm '+(m.severity==='Low'?'Low-sev':m.severity)));
+      el('td',m.title,tr);el('td',m.evidence,tr);
+    }
+  }
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+async function loadMitre(){
+  try{
+    mitreData=await fetch('/api/mitre/overview').then(r=>r.json());
+    $('m-tactics').textContent=String(mitreData.tactics_count||0);
+    $('m-total').textContent=String(mitreData.techniques_total||0);
+    $('m-hit').textContent=String(mitreData.techniques_hit||0);
+    $('m-links').textContent=String(mitreData.total_links||0);
+    $('m-osint-sub').textContent=`${mitreData.osint_count||0} OSINT run${mitreData.osint_count===1?'':'s'}`;
+    renderMitreMatrix();
+  }catch(_){}
+}
+$('mitre-search').oninput=()=>{mitreQuery=$('mitre-search').value;renderMitreMatrix();};
+
+$('stix-file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const m=$('stix-msg');m.className='msg busy';m.textContent='Parsing STIX bundle…';
+  const rd=new FileReader();
+  rd.onload=async()=>{
+    try{
+      const r=await grcFetch('/api/mitre/stix-summary',{method:'POST',body:JSON.stringify({content:rd.result})});
+      const d=await r.json();if(!r.ok)throw new Error(d.detail||'Invalid STIX.');
+      m.className='msg ok';
+      m.textContent=`Verified ${d.webguard_mapped_verified}/${d.webguard_mapped_total} mapped techniques against ${d.techniques} ATT&CK techniques, ${d.tactics} tactics, ${d.groups} groups.`;
+    }catch(err){m.className='msg';m.textContent=err.message;}
+  };
+  rd.readAsText(f);
+};
 </script>
 </body>
 </html>

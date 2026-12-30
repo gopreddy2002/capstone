@@ -45,6 +45,13 @@ from grc import (
     severity_to_li,
     vendor_risk_from_score,
 )
+from mitre import (
+    export_navigator_layer,
+    get_technique_detail,
+    map_finding_to_mitre,
+    parse_stix_bundle,
+    summarize_mitre_matrix,
+)
 from osint import build_dorks, detect_tools, parse_zap_baseline_json, run_osint
 from scanner import (
     BUILTIN_TEMPLATES,
@@ -182,6 +189,8 @@ def enrich(data):
     for f in findings:
         if "controls" not in f:
             f["controls"] = map_finding_to_controls(f.get("title", ""), f.get("category", ""))
+        if "mitre" not in f:
+            f["mitre"] = map_finding_to_mitre(f.get("title", ""), f.get("category", ""))
     data.setdefault("risk_level", risk["risk_level"])
     data.setdefault("risk_reason", risk["risk_reason"])
     data.setdefault("summary", risk["summary"])
@@ -2136,3 +2145,49 @@ def osint_import_zap(req: ZapImportReq, request: Request):
     actor, role = _actor_role(request)
     _log_audit(actor, role, "IMPORT", "ZAP Report", scan_id, f"Imported {len(parsed['findings'])} alerts for {parsed['target']}")
     return load(scan_id)
+
+
+# =====================================================================
+# MITRE ATT&CK Enterprise Research & Navigator Export
+# =====================================================================
+
+class StixReq(BaseModel):
+    content: str
+
+
+@app.get("/api/mitre/overview")
+def mitre_overview():
+    scans = history()
+    osint_cnt = db("SELECT COUNT(*) FROM osint_scans")[0][0][0]
+    return summarize_mitre_matrix(scans, osint_count=osint_cnt)
+
+
+@app.get("/api/mitre/techniques/{tid}")
+def mitre_technique(tid: str):
+    try:
+        return get_technique_detail(tid, history())
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.get("/api/mitre/navigator")
+def mitre_navigator():
+    layer = export_navigator_layer(history())
+    return Response(
+        json.dumps(layer, indent=2),
+        media_type="application/json",
+        headers={"Content-Disposition": "attachment; filename=webguard-attack-navigator.json"},
+    )
+
+
+@app.post("/api/mitre/stix-summary")
+def mitre_stix_summary(req: StixReq, request: Request):
+    if not (req.content or "").strip():
+        raise HTTPException(400, "Upload or paste a MITRE enterprise-attack.json STIX bundle.")
+    try:
+        summary = parse_stix_bundle(req.content)
+    except Exception as e:
+        raise HTTPException(400, f"Invalid STIX bundle: {e}")
+    actor, role = _actor_role(request)
+    _log_audit(actor, role, "IMPORT", "MITRE STIX", "bundle", f"Verified {summary['webguard_mapped_verified']}/{summary['webguard_mapped_total']} techniques")
+    return summary
