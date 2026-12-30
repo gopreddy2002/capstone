@@ -13,6 +13,12 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from ai_assistant import (
+    analyze_grc_decision,
+    analyze_scan_decision,
+    ask_advisor,
+    detect_ai_provider,
+)
 from auth import (
     COOKIE_NAME,
     ROLES,
@@ -377,6 +383,8 @@ def _required_role(method: str, path: str) -> str:
     if m == "DELETE" and (path.startswith("/api/scans/") or path.startswith("/api/osint/") or path.startswith("/api/grc/")):
         return "Admin"
     if m in ("POST", "PATCH", "PUT", "DELETE"):
+        if path.startswith("/api/ai/"):
+            return "Viewer"
         if path.startswith("/api/grc/controls") or path.startswith("/api/grc/audits") or path.endswith("/ack"):
             return "Auditor"
         return "Risk Manager"
@@ -2191,3 +2199,40 @@ def mitre_stix_summary(req: StixReq, request: Request):
     actor, role = _actor_role(request)
     _log_audit(actor, role, "IMPORT", "MITRE STIX", "bundle", f"Verified {summary['webguard_mapped_verified']}/{summary['webguard_mapped_total']} techniques")
     return summary
+
+
+# =====================================================================
+# AI Decision-Support Assistant (Multi-Provider LLM + Offline Fallback)
+# =====================================================================
+
+class AiAskReq(BaseModel):
+    question: str
+    scan_id: Optional[int] = None
+
+
+@app.get("/api/ai/status")
+def ai_status():
+    return {
+        **detect_ai_provider(),
+        "supported_env_vars": ["ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY", "OLLAMA_URL", "WG_AI_MODEL"],
+    }
+
+
+@app.post("/api/ai/analyze-scan/{scan_id}")
+def ai_analyze_scan(scan_id: int):
+    s = load(scan_id)
+    return analyze_scan_decision(s)
+
+
+@app.post("/api/ai/analyze-grc")
+def ai_analyze_grc():
+    return analyze_grc_decision(grc_overview())
+
+
+@app.post("/api/ai/ask")
+def ai_ask(req: AiAskReq):
+    s = load(req.scan_id) if req.scan_id else None
+    try:
+        return ask_advisor(req.question, s)
+    except ValueError as e:
+        raise HTTPException(400, str(e))

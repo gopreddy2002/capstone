@@ -544,6 +544,10 @@ pre.code{
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
           Dashboard
         </button>
+        <button class="tab-btn" type="button" data-tab="ai">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+          AI Advisor
+        </button>
       </div>
       <div class="nav-group">
         <div class="nav-group-label">GRC Governance</div>
@@ -780,6 +784,45 @@ pre.code{
           <input type="search" id="hsearch" placeholder="Search history by URL…" aria-label="Filter history by URL">
         </div>
         <ul id="hist" class="list-clean"></ul>
+      </section>
+    </div>
+
+    <!-- AI ADVISOR TAB -->
+    <div id="tab-ai" class="tab-panel">
+      <section class="card">
+        <div class="sec-head">
+          <h2>AI Provider Status</h2>
+          <span id="ai-provider-badge" class="badge-sm Info">Loading…</span>
+        </div>
+        <p id="ai-provider-note" class="note" style="margin:0">Supports <code>ANTHROPIC_API_KEY</code> (Claude), <code>GEMINI_API_KEY</code>, <code>OPENAI_API_KEY</code>, or <code>OLLAMA_URL</code>. Automatically uses the Built-in Offline Decision Engine when no key is set.</p>
+      </section>
+
+      <div class="grid-2">
+        <section class="card accent-top">
+          <div class="sec-head"><h2>Scan Decision Brief</h2><span class="meta-chip">Go / No-Go + Effort</span></div>
+          <div class="field"><label>Select scan</label><select id="ai-scan-sel"></select></div>
+          <button class="btn" id="ai-scan-btn" type="button">Generate Decision Brief</button>
+          <p id="ai-scan-msg" class="msg"></p>
+        </section>
+
+        <section class="card accent-top">
+          <div class="sec-head"><h2>GRC Executive Brief</h2><span class="meta-chip">Risks • Controls • Vendors</span></div>
+          <p class="note" style="margin:0 0 12px">Analyzes open risks, overdue alerts, framework readiness (ISO 27001, NIST CSF, PCI DSS v4.0.1, DPDP Act), vendor risk, and open incidents.</p>
+          <button class="btn" id="ai-grc-btn" type="button">Generate GRC Brief</button>
+          <p id="ai-grc-msg" class="msg"></p>
+        </section>
+      </div>
+
+      <section id="ai-out"></section>
+
+      <section class="card">
+        <div class="sec-head"><h2>Ask Security Advisor</h2><span class="meta-chip">Defensive guidance</span></div>
+        <div class="toolbar">
+          <input type="search" id="ai-q" placeholder="Ask: What should I fix first? How do I configure CSP safely?">
+          <button class="btn" id="ai-ask-btn" type="button">Ask</button>
+        </div>
+        <pre id="ai-ans" class="code" style="display:none"></pre>
+        <p id="ai-ask-meta" class="note"></p>
       </section>
     </div>
 
@@ -1293,6 +1336,7 @@ let currentScan=null, allScans=[], findingFilter='All', findingQuery='', histFil
 
 const TAB_META={
   dash:['Security Overview','Monitor risk posture, run passive assessments, and review compliance baselines.'],
+  ai:['AI Security Advisor','Decision briefs, remediation prioritization, and defensive Q&A (LLM or offline engine).'],
   grc:['GRC Overview','Track risk heat map, compliance framework readiness, overdue alerts, and audit trail.'],
   risks:['Risk Register','Score, assign owners, treat (mitigate/accept/transfer/avoid), and link scanner findings.'],
   policies:['Policy Management','Store, version, approve policies, and record team acknowledgements.'],
@@ -1366,6 +1410,7 @@ function switchTab(name){
   if(name==='controls'){loadControls();loadAudits();}
   if(name==='vendors'){loadVendors();loadIncidents();}
   if(name==='admin'){loadUsers();loadAlertStatus();}
+  if(name==='ai'){loadAiStatus();populateAiScans();}
 }
 document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 $('quick-new').onclick=()=>{switchTab('dash');$('u').focus();$('u').scrollIntoView({behavior:'smooth',block:'center'});};
@@ -1539,6 +1584,8 @@ function show(s,resetFilter=true){
   const re=el('button','Rescan',acts,'btn btn-sec');re.type='button';
   re.onclick=()=>{$('u').value=s.target;if($('ok').checked)$('f').requestSubmit();else $('u').focus();};
   const pushGrc=el('button','Push all to Risk Register',acts,'btn btn-sec');pushGrc.type='button';
+  const aiBtn=el('button','AI Decision Brief',acts,'btn btn-sec');aiBtn.type='button';
+  aiBtn.onclick=()=>{switchTab('ai');populateAiScans(s.id);runAiScanBrief(s.id);};
   pushGrc.onclick=async()=>{
     pushGrc.disabled=true;pushGrc.textContent='Importing…';
     const r=await grcFetch(`/api/grc/import-scan/${s.id}`,{method:'POST',body:JSON.stringify({owner:(currentUser&&currentUser.username)||'Security Team'})});
@@ -2698,6 +2745,106 @@ $('stix-file').onchange=e=>{
     }catch(err){m.className='msg';m.textContent=err.message;}
   };
   rd.readAsText(f);
+};
+
+// =====================================================================
+// AI Security Advisor (Multi-Provider LLM + Offline Decision Engine)
+// =====================================================================
+async function loadAiStatus(){
+  try{
+    const d=await fetch('/api/ai/status').then(r=>r.json());
+    const badge=$('ai-provider-badge');
+    badge.textContent=`${d.label} (${d.model})`;
+    badge.className='badge-sm '+(d.mode==='llm'?'Low':'Info');
+  }catch(_){}
+}
+
+function populateAiScans(selectId){
+  const sel=$('ai-scan-sel');if(!sel)return;
+  const prev=selectId?String(selectId):sel.value;
+  sel.replaceChildren();
+  for(const s of allScans){
+    const op=el('option',`#${s.id} ${s.target} — ${s.risk_level} (${s.score}/100)`,sel);
+    op.value=String(s.id);
+  }
+  if(prev&&allScans.some(s=>String(s.id)===prev))sel.value=prev;
+}
+
+async function runAiScanBrief(scanId){
+  const out=$('ai-out'), m=$('ai-scan-msg');
+  if(!scanId){m.className='msg';m.textContent='Run or select a scan first.';return;}
+  m.className='msg busy';m.textContent='Analyzing scan & prioritizing actions…';out.replaceChildren();
+  try{
+    const r=await grcFetch(`/api/ai/analyze-scan/${encodeURIComponent(scanId)}`,{method:'POST',body:'{}'});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Analysis failed.');
+    m.textContent='';m.className='msg';
+    const card=el('div','',out,'card accent-top');
+    const hd=el('div','',card,'sec-head');
+    el('h2',`Decision Brief: ${d.target}`,hd);
+    el('span',d.decision,hd,'risk-pill '+d.decision_level);
+    el('div',`Engine: ${d.provider} (${d.model})`,card,'meta-chip');
+    if(d.llm_error)el('p',`LLM fallback note: ${d.llm_error}`,card,'note');
+    el('pre',d.narrative,card,'code');
+    if((d.mitre_context||[]).length){
+      el('div','MITRE ATT&CK Tactics Involved',card,'sub-label').style.marginTop='10px';
+      const pl=el('div','',card,'pill-list');
+      d.mitre_context.forEach(t=>el('span',t,pl,'mitre-tag'));
+    }
+    if((d.prioritized_actions||[]).length){
+      el('div','Prioritized Remediation Roadmap',card,'sub-label').style.marginTop='12px';
+      const tw=el('div','',card,'tbl-wrap');const tbl=el('table','',tw,'tbl');
+      const hr=el('tr','',tbl);['Priority','Severity','Finding','Effort','Treatment','Recommended Action'].forEach(h=>el('th',h,hr));
+      for(const a of d.prioritized_actions){
+        const tr=el('tr','',tbl);
+        el('td',a.priority,tr);
+        el('td','',tr).append(el('span',a.severity,null,'badge-sm '+(a.severity==='Low'?'Low-sev':a.severity)));
+        el('td',a.title,tr);el('td',a.effort,tr);el('td',a.treatment,tr);el('td',a.action,tr);
+      }
+    }
+    if(d.nginx_snippet){
+      el('div','Suggested Nginx Hardening Snippet',card,'sub-label').style.marginTop='12px';
+      el('pre',d.nginx_snippet,card,'code');
+    }
+  }catch(err){m.className='msg';m.textContent=err.message;}
+}
+
+$('ai-scan-btn').onclick=()=>runAiScanBrief($('ai-scan-sel').value);
+
+$('ai-grc-btn').onclick=async()=>{
+  const out=$('ai-out'), m=$('ai-grc-msg');
+  m.className='msg busy';m.textContent='Evaluating GRC governance posture…';out.replaceChildren();
+  try{
+    const r=await grcFetch('/api/ai/analyze-grc',{method:'POST',body:'{}'});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'GRC analysis failed.');
+    m.textContent='';m.className='msg';
+    const card=el('div','',out,'card accent-top');
+    const hd=el('div','',card,'sec-head');
+    el('h2','Executive GRC Decision Brief',hd);
+    el('span',d.decision,hd,'risk-pill '+d.decision_level);
+    el('div',`Engine: ${d.provider} (${d.model})`,card,'meta-chip');
+    el('pre',d.narrative,card,'code');
+    if((d.recommendations||[]).length){
+      el('div','Recommended Executive Actions',card,'sub-label').style.marginTop='10px';
+      const tw=el('div','',card,'tbl-wrap');const tbl=el('table','',tw,'tbl');
+      const hr=el('tr','',tbl);['Priority','Area','Recommendation'].forEach(h=>el('th',h,hr));
+      for(const rec of d.recommendations){
+        const tr=el('tr','',tbl);el('td',rec.priority,tr);el('td',rec.area,tr);el('td',rec.recommendation,tr);
+      }
+    }
+  }catch(err){m.className='msg';m.textContent=err.message;}
+};
+
+$('ai-ask-btn').onclick=async()=>{
+  const q=$('ai-q').value.trim(), ans=$('ai-ans'), meta=$('ai-ask-meta');
+  if(!q)return;
+  ans.style.display='block';ans.textContent='Thinking…';meta.textContent='';
+  try{
+    const sid=parseInt($('ai-scan-sel').value,10)||null;
+    const r=await grcFetch('/api/ai/ask',{method:'POST',body:JSON.stringify({question:q,scan_id:sid})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Request failed.');
+    ans.textContent=d.answer;
+    meta.textContent=`Answered by ${d.provider} (${d.model})`;
+  }catch(err){ans.textContent=err.message;}
 };
 </script>
 </body>
