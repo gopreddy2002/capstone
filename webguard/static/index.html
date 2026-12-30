@@ -1,0 +1,2554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebGuard — Security Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V9l8-3z' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M12.5 16l2.5 2.5 4.5-5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f2f5fb;
+  --bg-glow-1:rgba(79,70,229,0.09);
+  --bg-glow-2:rgba(6,182,212,0.10);
+  --sidebar:#ffffff;
+  --sidebar-border:#e2e8f0;
+  --card:#ffffff;
+  --card-alt:#f8fafc;
+  --card-hover:#f1f5f9;
+  --fg:#0f172a;
+  --fg-soft:#334155;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --line-strong:#cbd5e1;
+  --brand-1:#4f46e5;
+  --brand-2:#06b6d4;
+  --brand-grad:linear-gradient(135deg,#4f46e5 0%,#0284c7 52%,#06b6d4 100%);
+  --brand-soft:rgba(79,70,229,0.09);
+  --brand-border:rgba(79,70,229,0.24);
+  --high:#e11d48;--high-2:#f43f5e;--high-bg:rgba(244,63,94,0.09);--high-border:rgba(244,63,94,0.26);
+  --med:#d97706;--med-2:#f59e0b;--med-bg:rgba(245,158,11,0.11);--med-border:rgba(245,158,11,0.30);
+  --low:#059669;--low-2:#10b981;--low-bg:rgba(16,185,129,0.10);--low-border:rgba(16,185,129,0.28);
+  --info:#0284c7;--info-2:#0ea5e9;--info-bg:rgba(14,165,233,0.10);--info-border:rgba(14,165,233,0.26);
+  --shadow:0 10px 30px rgba(15,23,42,0.055),0 1px 3px rgba(15,23,42,0.03);
+  --shadow-sm:0 2px 8px rgba(15,23,42,0.035);
+  --ring-track:#e2e8f0;
+  --code-bg:#0f172a;--code-fg:#e2e8f0;
+}
+
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#070d1a;
+    --bg-glow-1:rgba(79,70,229,0.20);
+    --bg-glow-2:rgba(6,182,212,0.14);
+    --sidebar:#0c1426;
+    --sidebar-border:rgba(148,163,184,0.14);
+    --card:#111b31;
+    --card-alt:#0d1629;
+    --card-hover:#172540;
+    --fg:#f1f5f9;
+    --fg-soft:#cbd5e1;
+    --muted:#94a3b8;
+    --line:rgba(148,163,184,0.14);
+    --line-strong:rgba(148,163,184,0.26);
+    --brand-1:#818cf8;
+    --brand-soft:rgba(99,102,241,0.16);
+    --brand-border:rgba(129,140,248,0.32);
+    --high:#fb7185;--high-bg:rgba(244,63,94,0.14);--high-border:rgba(251,113,133,0.30);
+    --med:#fbbf24;--med-bg:rgba(245,158,11,0.14);--med-border:rgba(251,191,36,0.30);
+    --low:#34d399;--low-bg:rgba(16,185,129,0.14);--low-border:rgba(52,211,153,0.30);
+    --info:#38bdf8;--info-bg:rgba(14,165,233,0.14);--info-border:rgba(56,189,248,0.28);
+    --shadow:0 14px 36px rgba(0,0,0,0.35),0 1px 0 rgba(255,255,255,0.03) inset;
+    --shadow-sm:0 4px 12px rgba(0,0,0,0.24);
+    --ring-track:rgba(148,163,184,0.18);
+    --code-bg:#070d1a;--code-fg:#e2e8f0;
+  }
+}
+
+:root[data-theme="dark"]{
+  --bg:#070d1a;
+  --bg-glow-1:rgba(79,70,229,0.20);
+  --bg-glow-2:rgba(6,182,212,0.14);
+  --sidebar:#0c1426;
+  --sidebar-border:rgba(148,163,184,0.14);
+  --card:#111b31;
+  --card-alt:#0d1629;
+  --card-hover:#172540;
+  --fg:#f1f5f9;
+  --fg-soft:#cbd5e1;
+  --muted:#94a3b8;
+  --line:rgba(148,163,184,0.14);
+  --line-strong:rgba(148,163,184,0.26);
+  --brand-1:#818cf8;
+  --brand-soft:rgba(99,102,241,0.16);
+  --brand-border:rgba(129,140,248,0.32);
+  --high:#fb7185;--high-bg:rgba(244,63,94,0.14);--high-border:rgba(251,113,133,0.30);
+  --med:#fbbf24;--med-bg:rgba(245,158,11,0.14);--med-border:rgba(251,191,36,0.30);
+  --low:#34d399;--low-bg:rgba(16,185,129,0.14);--low-border:rgba(52,211,153,0.30);
+  --info:#38bdf8;--info-bg:rgba(14,165,233,0.14);--info-border:rgba(56,189,248,0.28);
+  --shadow:0 14px 36px rgba(0,0,0,0.35),0 1px 0 rgba(255,255,255,0.03) inset;
+  --shadow-sm:0 4px 12px rgba(0,0,0,0.24);
+  --ring-track:rgba(148,163,184,0.18);
+  --code-bg:#070d1a;--code-fg:#e2e8f0;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--fg);
+  font:14.5px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Verdana,sans-serif;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(950px 460px at 18% -10%,var(--bg-glow-1),transparent 60%),
+    radial-gradient(780px 400px at 96% 4%,var(--bg-glow-2),transparent 58%);
+  background-attachment:fixed;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Shell */
+.app-shell{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+.sidebar{
+  position:sticky;top:0;height:100vh;display:flex;flex-direction:column;
+  background:var(--sidebar);border-right:1px solid var(--sidebar-border);
+  padding:20px 14px 16px;z-index:20
+}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.logo{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;
+  background:var(--brand-grad);box-shadow:0 8px 20px rgba(79,70,229,0.32);color:#fff
+}
+.logo svg{width:22px;height:22px}
+.brand-name{
+  margin:0;font-size:1.25rem;font-weight:800;letter-spacing:-0.025em;line-height:1.1;
+  background:var(--brand-grad);-webkit-background-clip:text;background-clip:text;color:transparent
+}
+.brand-sub{font-size:.74rem;color:var(--muted);font-weight:500;margin-top:2px}
+
+.nav-group{margin-bottom:14px}
+.nav-group-label{
+  font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);padding:0 10px 6px
+}
+.tab-btn{
+  width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;margin:2px 0;
+  border:1px solid transparent;border-radius:10px;background:transparent;color:var(--fg-soft);
+  font:600 .88rem inherit;cursor:pointer;text-align:left;transition:all .15s ease
+}
+.tab-btn svg{width:17px;height:17px;flex-shrink:0;opacity:.78}
+.tab-btn:hover{background:var(--card-alt);color:var(--fg)}
+.tab-btn.active{
+  background:var(--brand-soft);color:var(--brand-1);border-color:var(--brand-border);
+  box-shadow:0 1px 4px rgba(79,70,229,0.08)
+}
+.tab-btn.active svg{opacity:1;color:var(--brand-1)}
+
+.side-footer{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.status-pill{
+  display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:10px;
+  font-size:.8rem;font-weight:600;background:var(--card-alt);border:1px solid var(--line);color:var(--fg-soft)
+}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--low-2);box-shadow:0 0 0 3px var(--low-bg);flex-shrink:0}
+.status-pill.scanning .status-dot{background:var(--info-2);box-shadow:0 0 0 3px var(--info-bg);animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.25)}}
+.theme-toggle{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+  color:var(--fg);font:600 .82rem inherit;cursor:pointer;transition:all .15s ease
+}
+.theme-toggle:hover{border-color:var(--brand-1);color:var(--brand-1)}
+.ver-note{font-size:.71rem;color:var(--muted);text-align:center}
+
+/* Main */
+.main{padding:26px 32px 60px;max-width:1280px;width:100%;margin:0 auto}
+.page-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-bottom:22px
+}
+.page-head h1{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:-0.025em;line-height:1.18}
+.page-head p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Cards & Grids */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:18px}
+.card.accent-top{position:relative;overflow:hidden}
+.card.accent-top::before{content:"";position:absolute;inset:0 0 auto 0;height:3.5px;background:var(--brand-grad)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,0.85fr);gap:18px;margin-bottom:18px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.sec-head h2,.sec-head h3{margin:0;font-size:1.05rem;font-weight:800;letter-spacing:-0.015em}
+
+/* KPI Row */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px 18px;
+  box-shadow:var(--shadow-sm);cursor:pointer;text-align:left;color:var(--fg);font:inherit;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  position:relative;overflow:hidden;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease
+}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.kpi.total::after{background:var(--brand-grad)}
+.kpi.High::after{background:linear-gradient(180deg,#e11d48,#fb7185)}
+.kpi.Medium::after{background:linear-gradient(180deg,#d97706,#fbbf24)}
+.kpi.Low::after{background:linear-gradient(180deg,#059669,#34d399)}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.kpi.active{border-color:var(--brand-1)}
+.kpi.High.active{border-color:var(--high-2)}
+.kpi.Medium.active{border-color:var(--med-2)}
+.kpi.Low.active{border-color:var(--low-2)}
+.kpi-label{font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi-val{font-size:1.95rem;font-weight:800;line-height:1.15;margin-top:2px;letter-spacing:-0.02em}
+.kpi-sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+.kpi-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.kpi-icon svg{width:20px;height:20px}
+.kpi.total .kpi-icon{background:var(--brand-soft);color:var(--brand-1)}
+.kpi.High .kpi-icon{background:var(--high-bg);color:var(--high)}
+.kpi.Medium .kpi-icon{background:var(--med-bg);color:var(--med)}
+.kpi.Low .kpi-icon{background:var(--low-bg);color:var(--low)}
+
+/* Portfolio Donut Card */
+.donut-card{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:conic-gradient(var(--ring-track) 0 100%)}
+.donut-hole{
+  width:76px;height:76px;border-radius:50%;background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:inset 0 1px 4px rgba(0,0,0,0.06)
+}
+.donut-hole strong{font-size:1.35rem;font-weight:800;line-height:1}
+.donut-hole span{font-size:.66rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-top:2px}
+.donut-legend{flex:1;min-width:120px;display:grid;gap:7px}
+.dl-row{display:flex;align-items:center;justify-content:space-between;font-size:.82rem}
+.dl-left{display:flex;align-items:center;gap:7px;font-weight:600}
+.dl-dot{width:9px;height:9px;border-radius:3px}
+.dl-dot.High{background:#f43f5e}.dl-dot.Medium{background:#f59e0b}.dl-dot.Low{background:#10b981}
+
+/* Forms & Buttons */
+input[type=url],input[type=text],input[type=password],input[type=search],input[type=number],select,textarea{
+  width:100%;padding:10px 13px;font:500 .92rem inherit;border:1.5px solid var(--line-strong);
+  border-radius:10px;background:var(--card-alt);color:var(--fg);transition:border-color .15s ease,box-shadow .15s ease,background .15s ease
+}
+textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;min-height:108px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand-1);background:var(--card);box-shadow:0 0 0 3.5px var(--brand-soft)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px}
+.scan-form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.url-wrap{flex:1;min-width:220px;position:relative;display:flex;align-items:center}
+.url-icon{position:absolute;left:13px;color:var(--muted);pointer-events:none;display:grid;place-items:center}
+.url-icon svg{width:16px;height:16px}
+.url-wrap input[type=url]{padding-left:38px}
+.check-row{display:flex;align-items:center;gap:8px;margin-top:11px;font-size:.84rem;color:var(--muted);cursor:pointer;user-select:none}
+.check-row input[type=checkbox]{width:15px;height:15px;accent-color:var(--brand-1)}
+
+.btn{
+  padding:9px 17px;border-radius:10px;border:1px solid transparent;background:var(--brand-grad);color:#fff;
+  font:700 .88rem inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:0 6px 16px rgba(79,70,229,0.26);transition:transform .14s ease,filter .14s ease,box-shadow .14s ease
+}
+.btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
+.btn:disabled{opacity:.65;cursor:wait;transform:none}
+.btn-sec{
+  background:var(--card-alt);color:var(--fg-soft);border-color:var(--line);
+  font-weight:600;font-size:.82rem;padding:6px 12px;border-radius:9px;box-shadow:none
+}
+.btn-sec:hover:not(:disabled){border-color:var(--brand-1);color:var(--brand-1);background:var(--brand-soft);filter:none}
+.btn-sec.active{background:var(--brand-grad);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(79,70,229,0.26)}
+.btn-danger{background:transparent;color:var(--high);border:1px solid var(--line);font-weight:600;font-size:.78rem;padding:5px 10px;border-radius:8px;cursor:pointer;transition:all .14s ease}
+.btn-danger:hover{background:var(--high-bg);border-color:var(--high-border)}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.msg{margin:10px 0 0;font-size:.86rem;font-weight:600;color:var(--high)}
+.msg:empty{display:none}
+.msg.busy{color:var(--info)}
+.msg.ok{color:var(--low)}
+
+.mode-toggle{display:inline-flex;gap:3px;background:var(--card-alt);border:1px solid var(--line);border-radius:9px;padding:3px}
+.mode-toggle button{border:0;background:transparent;color:var(--muted);font:600 .78rem inherit;padding:4px 10px;border-radius:6px;cursor:pointer;transition:all .14s ease}
+.mode-toggle button.active{background:var(--brand-grad);color:#fff}
+
+/* Report Hero & Score Gauge */
+.report-hero{
+  display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;border-radius:18px;
+  padding:22px 26px;margin-bottom:16px;border:1.5px solid var(--line);box-shadow:var(--shadow)
+}
+.report-hero.High{background:linear-gradient(135deg,var(--high-bg) 0%,var(--card) 68%);border-color:var(--high-border)}
+.report-hero.Medium{background:linear-gradient(135deg,var(--med-bg) 0%,var(--card) 68%);border-color:var(--med-border)}
+.report-hero.Low{background:linear-gradient(135deg,var(--low-bg) 0%,var(--card) 68%);border-color:var(--low-border)}
+.risk-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.risk-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 13px;border-radius:999px;font-weight:800;font-size:.79rem;letter-spacing:.05em;text-transform:uppercase;color:#fff}
+.risk-pill.High{background:linear-gradient(135deg,#e11d48,#f43f5e);box-shadow:0 4px 14px rgba(225,29,72,0.32)}
+.risk-pill.Medium{background:linear-gradient(135deg,#d97706,#f59e0b);box-shadow:0 4px 14px rgba(217,119,6,0.30)}
+.risk-pill.Low{background:linear-gradient(135deg,#059669,#10b981);box-shadow:0 4px 14px rgba(5,150,105,0.30)}
+.risk-heading{font-size:1.18rem;font-weight:800;letter-spacing:-0.015em}
+.risk-reason{margin:3px 0 0;font-size:.94rem;font-weight:500}
+.target-line{margin:5px 0 0;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+.escalation{margin-top:8px;padding:5px 11px;border-radius:8px;font-size:.78rem;font-weight:600;background:var(--high-bg);color:var(--high);border:1px solid var(--high-border);display:inline-block}
+.gauge{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;margin:0 auto;box-shadow:var(--shadow-sm)}
+.gauge-inner{width:88px;height:88px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge-num{font-size:1.75rem;font-weight:800;line-height:1}
+.gauge-num.High{color:var(--high)}.gauge-num.Medium{color:var(--med)}.gauge-num.Low{color:var(--low)}
+.gauge-lbl{font-size:.66rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-top:2px;letter-spacing:.04em}
+
+/* Analytics */
+.meter-row{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:14px}
+.sub-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.meter{position:relative;height:12px;border-radius:999px;background:linear-gradient(90deg,#10b981 0%,#10b981 10%,#f59e0b 10%,#f59e0b 25%,#f43f5e 25%,#e11d48 100%)}
+.meter-marker{position:absolute;top:-5px;width:8px;height:22px;background:#fff;border:2.5px solid var(--fg);border-radius:5px;transform:translateX(-50%);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.meter-labels{display:flex;justify-content:space-between;font-size:.73rem;color:var(--muted);margin-top:7px}
+.dist-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--ring-track);gap:2px}
+.dist-seg{height:100%}
+.dist-seg.High{background:#f43f5e}.dist-seg.Medium{background:#f59e0b}.dist-seg.Low{background:#38bdf8}.dist-seg.Info{background:#6366f1}.dist-seg.Passed{background:#10b981}
+.dist-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:7px;font-size:.74rem;color:var(--muted)}
+.dist-legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:8px;height:8px;border-radius:3px;display:inline-block}
+.sw.High{background:#f43f5e}.sw.Medium{background:#f59e0b}.sw.Low{background:#38bdf8}.sw.Info{background:#6366f1}.sw.Passed{background:#10b981}
+
+.meta-strip{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.meta-chip{font-size:.76rem;font-weight:600;background:var(--card-alt);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--fg-soft)}
+.meta-chip.good{background:var(--low-bg);border-color:var(--low-border);color:var(--low)}
+.meta-chip.warn{background:var(--med-bg);border-color:var(--med-border);color:var(--med)}
+.meta-chip.bad{background:var(--high-bg);border-color:var(--high-border);color:var(--high)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* Summary tiles */
+.summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}
+.stat-box{background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:12px 10px;text-align:center;cursor:pointer;color:var(--fg);font:inherit;box-shadow:var(--shadow-sm);transition:all .14s ease}
+.stat-box:hover{transform:translateY(-2px)}
+.stat-box .num{font-size:1.55rem;font-weight:800;display:block;line-height:1.1}
+.stat-box .lbl{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:3px;display:block}
+.stat-box.High .num{color:var(--high)}.stat-box.High.active,.stat-box.High:hover{border-color:var(--high-2);background:var(--high-bg)}
+.stat-box.Medium .num{color:var(--med)}.stat-box.Medium.active,.stat-box.Medium:hover{border-color:var(--med-2);background:var(--med-bg)}
+.stat-box.Low .num{color:var(--info)}.stat-box.Low.active,.stat-box.Low:hover{border-color:var(--info-2);background:var(--info-bg)}
+.stat-box.Info .num{color:var(--brand-1)}.stat-box.Info.active,.stat-box.Info:hover{border-color:var(--brand-1);background:var(--brand-soft)}
+.stat-box.Passed .num{color:var(--low)}.stat-box.Passed:hover{border-color:var(--low-2);background:var(--low-bg)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+.toolbar input[type=search]{flex:1;min-width:180px;padding:7px 12px;font-size:.86rem}
+
+/* Compliance grid */
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:11px}
+.comp-item{background:var(--card-alt);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.comp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;font-size:.84rem;font-weight:700}
+.comp-bar{height:7px;border-radius:999px;background:var(--ring-track);overflow:hidden}
+.comp-fill{height:100%;border-radius:999px;transition:width .35s ease}
+.comp-fill.Pass{background:linear-gradient(90deg,#059669,#34d399)}
+.comp-fill.Partial{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.comp-fill.Fail{background:linear-gradient(90deg,#e11d48,#fb7185)}
+.comp-meta{font-size:.74rem;color:var(--muted);margin-top:6px}
+
+/* Findings */
+article.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:13px;padding:14px 16px;margin:10px 0;overflow-wrap:anywhere;box-shadow:var(--shadow-sm);transition:transform .12s ease}
+article.finding:hover{transform:translateX(2px)}
+article.finding.High{border-left-color:var(--high-2);background:linear-gradient(90deg,var(--high-bg) 0%,var(--card) 12%)}
+article.finding.Medium{border-left-color:var(--med-2);background:linear-gradient(90deg,var(--med-bg) 0%,var(--card) 12%)}
+article.finding.Low{border-left-color:var(--info-2);background:linear-gradient(90deg,var(--info-bg) 0%,var(--card) 12%)}
+article.finding.Info{border-left-color:var(--brand-1);background:linear-gradient(90deg,var(--brand-soft) 0%,var(--card) 12%)}
+.finding-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.finding-head strong{font-size:.95rem}
+.kind-tag{font-size:.69rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--card-alt);margin-left:auto}
+.finding-body{display:grid;gap:6px}
+.finding-box{font-size:.85rem;padding:7px 11px;border-radius:9px;background:var(--card-alt);border:1px solid var(--line)}
+.finding-box.fix{background:var(--low-bg);border-color:var(--low-border)}
+.finding-box b{font-weight:700;color:var(--muted);margin-right:4px}
+.finding-box.fix b{color:var(--low)}
+
+/* Details & Passed */
+details.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0;box-shadow:var(--shadow-sm)}
+details.box.pass{border-color:var(--low-border)}
+details.box summary{cursor:pointer;font-weight:700;font-size:.93rem;list-style:none}
+details.box.pass summary{color:var(--low)}
+details.box summary::-webkit-details-marker{display:none}
+details.box summary::before{content:"▸ "}
+details.box[open] summary::before{content:"▾ "}
+.passed-list{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:9px}
+.passed-list li{padding:9px 11px;border-radius:10px;background:var(--low-bg);border:1px solid var(--low-border);font-size:.84rem}
+.pass-mark{color:var(--low);font-weight:800;margin-right:6px}
+.pass-detail{color:var(--muted);font-size:.76rem;display:block;margin:2px 0 0 18px;overflow-wrap:anywhere}
+
+/* Badges */
+.badge-sm{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:.68rem;font-weight:800;text-transform:uppercase;color:#fff;letter-spacing:.04em;flex-shrink:0}
+.badge-sm.High,.badge-sm.Fail{background:linear-gradient(135deg,#e11d48,#f43f5e)}
+.badge-sm.Medium,.badge-sm.Partial{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.badge-sm.Low,.badge-sm.Pass{background:linear-gradient(135deg,#059669,#10b981)}
+.badge-sm.Low-sev{background:linear-gradient(135deg,#0284c7,#38bdf8)}
+.badge-sm.Info{background:linear-gradient(135deg,#4f46e5,#6366f1)}
+
+/* Lists & Tables */
+.list-clean{list-style:none;padding:0;margin:0}
+.item-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:var(--card-alt);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:8px 0;
+  transition:background .13s ease,border-color .13s ease
+}
+.item-row:hover{background:var(--card-hover);border-color:var(--brand-border)}
+.item-row.selected{border-color:var(--brand-1);background:var(--brand-soft)}
+.hist-main{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:1;min-width:220px;background:none;border:0;color:var(--fg);padding:0;text-align:left;cursor:pointer;font:inherit}
+.hist-info{flex:1;min-width:150px}
+.hist-url{font-weight:700;font-size:.91rem;overflow-wrap:anywhere;display:block}
+.hist-meta{color:var(--muted);font-size:.77rem;display:block}
+.hist-score{display:flex;align-items:center;gap:9px;min-width:112px}
+.mini-bar{width:64px;height:7px;border-radius:999px;background:var(--ring-track);overflow:hidden}
+.mini-fill{height:100%;border-radius:999px}
+.mini-fill.High{background:#f43f5e}.mini-fill.Medium{background:#f59e0b}.mini-fill.Low{background:#10b981}
+.score-txt{font-size:.81rem;font-weight:700;min-width:44px;text-align:right}
+
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+table.tbl th,table.tbl td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+table.tbl tr:last-child th,table.tbl tr:last-child td{border-bottom:0}
+table.tbl th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--card-alt)}
+pre.code{
+  background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:11px;padding:13px 14px;
+  font:12.5px/1.52 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto;max-height:340px;margin:8px 0;white-space:pre-wrap;word-break:break-word
+}
+.empty-state{text-align:center;padding:26px 18px;color:var(--muted);border:1.5px dashed var(--line-strong);border-radius:14px;background:var(--card-alt);font-size:.9rem}
+.note{color:var(--muted);font-size:.79rem;margin:10px 0 0}
+.pill-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip-url{font-size:.75rem;background:var(--card-alt);border:1px solid var(--line);border-radius:7px;padding:3px 8px;overflow-wrap:anywhere}
+.ctrl-tag{font-size:.69rem;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--brand-soft);color:var(--brand-1);border:1px solid var(--brand-border);white-space:nowrap}
+.overdue-pill{font-size:.66rem;font-weight:800;padding:2px 6px;border-radius:5px;background:var(--high-bg);color:var(--high);border:1px solid var(--high-border);margin-left:5px;text-transform:uppercase}
+
+/* GRC 5x5 Heat Map */
+.heatmap-wrap{overflow-x:auto}
+.heatmap{display:grid;grid-template-columns:56px repeat(5,minmax(44px,1fr));gap:6px;min-width:300px;align-items:center}
+.hm-axis{font-size:.7rem;font-weight:700;color:var(--muted);text-align:center}
+.hm-cell{
+  aspect-ratio:1.25/1;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:800;font-size:.98rem;color:#fff;border:1px solid rgba(255,255,255,0.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.18)
+}
+.hm-cell span{font-size:.62rem;font-weight:600;opacity:.85}
+.hm-low{background:linear-gradient(135deg,#059669,#10b981)}
+.hm-med{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.hm-high{background:linear-gradient(135deg,#e11d48,#f43f5e)}
+.hm-zero{opacity:.42}
+
+/* GRC Snapshot Strip */
+.grc-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.grc-mini{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+  color:var(--fg);font:inherit;text-align:left;box-shadow:var(--shadow-sm);transition:all .14s ease
+}
+.grc-mini:hover{border-color:var(--brand-1);transform:translateY(-1px)}
+.grc-mini .gm-lbl{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.grc-mini .gm-val{font-size:1.3rem;font-weight:800;line-height:1.15;margin-top:2px}
+.role-box{display:grid;grid-template-columns:1fr;gap:6px}
+.auth-overlay{
+  position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(900px 460px at 15% 10%,var(--bg-glow-1),transparent 60%),
+             radial-gradient(760px 400px at 85% 90%,var(--bg-glow-2),transparent 58%),var(--bg);
+}
+.auth-card{
+  width:100%;max-width:410px;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:28px;box-shadow:var(--shadow)
+}
+.auth-card h2{margin:12px 0 4px;font-size:1.35rem;font-weight:800}
+.diff-new{border-left:5px solid var(--high-2);background:var(--high-bg)}
+.diff-fixed{border-left:5px solid var(--low-2);background:var(--low-bg)}
+.diff-same{border-left:5px solid var(--line-strong);background:var(--card-alt)}
+.tbl-sm select,.tbl-sm input{padding:5px 7px;font-size:.79rem;border-radius:7px}
+@media(max-width:980px){.grc-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Responsive */
+@media(max-width:980px){
+  .app-shell{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--sidebar-border);padding:14px}
+  .brand{padding:0 0 12px;margin-bottom:10px}
+  .nav-groups{display:flex;flex-wrap:wrap;gap:4px}
+  .nav-group{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+  .nav-group-label{display:none}
+  .tab-btn{width:auto;padding:7px 11px;font-size:.82rem}
+  .side-footer{flex-direction:row;display:flex;align-items:center;margin-top:10px;padding-top:10px;flex-wrap:wrap}
+  .theme-toggle{width:auto}
+  .ver-note{display:none}
+  .main{padding:18px 16px 48px}
+  .overview-grid,.grid-2,.meter-row{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .report-hero{grid-template-columns:1fr;text-align:center}
+  .risk-title,.meta-strip,.actions{justify-content:center}
+  .summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media print{
+  .sidebar,.head-actions,.card.accent-top,.toolbar,.actions,#hist-card,.btn-danger{display:none !important}
+  .app-shell{grid-template-columns:1fr}
+  .main{padding:0;max-width:100%}
+  body{background:#fff;color:#000}
+  .card,.report-hero,article.finding{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<!-- LOGIN / INITIAL ADMIN SETUP OVERLAY -->
+<div id="auth-overlay" class="auth-overlay" style="display:none">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;gap:11px">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">WebGuard</div>
+        <div class="brand-sub">Authenticated Security Suite</div>
+      </div>
+    </div>
+    <h2 id="auth-title">Sign In</h2>
+    <p id="auth-sub" class="note" style="margin:0 0 14px">Enter your WebGuard account credentials.</p>
+    <form id="auth-form">
+      <div class="field"><label>Username</label><input type="text" id="auth-user" required minlength="3" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input type="password" id="auth-pass" required minlength="8" autocomplete="current-password"></div>
+      <button class="btn" id="auth-btn" type="submit" style="width:100%">Sign in</button>
+    </form>
+    <p id="auth-msg" class="msg"></p>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">WebGuard</div>
+        <div class="brand-sub">Security Suite</div>
+      </div>
+    </div>
+
+    <nav class="nav-groups" aria-label="Workspace sections">
+      <div class="nav-group">
+        <div class="nav-group-label">Overview</div>
+        <button class="tab-btn active" type="button" data-tab="dash">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Dashboard
+        </button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">GRC Governance</div>
+        <button class="tab-btn" type="button" data-tab="grc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg>
+          GRC Overview
+        </button>
+        <button class="tab-btn" type="button" data-tab="risks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+          Risk Register
+        </button>
+        <button class="tab-btn" type="button" data-tab="policies">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Policies
+        </button>
+        <button class="tab-btn" type="button" data-tab="controls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Controls &amp; Audits
+        </button>
+        <button class="tab-btn" type="button" data-tab="vendors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Vendors &amp; Incidents
+        </button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Scanning</div>
+        <button class="tab-btn" type="button" data-tab="templates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h2"/></svg>
+          Templates
+        </button>
+        <button class="tab-btn" type="button" data-tab="schedules">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Schedules
+        </button>
+        <button class="tab-btn" type="button" data-tab="osint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+          OSINT Recon
+        </button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Utilities</div>
+        <button class="tab-btn" type="button" data-tab="inspector">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
+          HTTP Inspector
+        </button>
+        <button class="tab-btn" type="button" data-tab="decoder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+          Decoder
+        </button>
+        <button class="tab-btn" type="button" data-tab="sbom">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>
+          SBOM &amp; Secrets
+        </button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Automation</div>
+        <button class="tab-btn" type="button" data-tab="cicd">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></svg>
+          CI/CD
+        </button>
+        <button class="tab-btn" type="button" data-tab="admin" id="nav-admin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Users &amp; Integrity
+        </button>
+      </div>
+    </nav>
+
+    <div class="side-footer">
+      <div class="role-box">
+        <div class="status-pill" style="justify-content:space-between">
+          <span id="me-label" style="font-weight:700">Signed out</span>
+          <span id="me-role" class="badge-sm Info"></span>
+        </div>
+        <button id="logout-btn" class="theme-toggle" type="button">Sign out</button>
+      </div>
+      <div id="status-pill" class="status-pill"><span class="status-dot"></span><span id="status-txt">Engine Ready</span></div>
+      <button id="theme-btn" class="theme-toggle" type="button">Theme</button>
+      <div class="ver-note">v2.2 • Authenticated Suite</div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="main">
+    <header class="page-head">
+      <div>
+        <h1 id="page-title">Security Overview</h1>
+        <p id="page-sub">Monitor risk posture, run passive assessments, and review compliance baselines.</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-sec" href="/api/grc/executive-pack">Executive Pack PDF</a>
+        <button type="button" class="btn btn-sec" id="print-btn" onclick="window.print()">Print report</button>
+        <button type="button" class="btn" id="quick-new">+ New scan</button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD TAB -->
+    <div id="tab-dash" class="tab-panel active">
+      <section class="kpi-grid">
+        <button class="kpi total" type="button" data-kpi="All">
+          <div>
+            <div class="kpi-label">Total Scans</div>
+            <div class="kpi-val" id="kpi-total">0</div>
+            <div class="kpi-sub" id="kpi-avg">Avg score 0/100</div>
+          </div>
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        </button>
+        <button class="kpi High" type="button" data-kpi="High">
+          <div>
+            <div class="kpi-label">High Risk</div>
+            <div class="kpi-val" id="kpi-high">0</div>
+            <div class="kpi-sub">Immediate review</div>
+          </div>
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+        </button>
+        <button class="kpi Medium" type="button" data-kpi="Medium">
+          <div>
+            <div class="kpi-label">Medium Risk</div>
+            <div class="kpi-val" id="kpi-med">0</div>
+            <div class="kpi-sub">Hardening advised</div>
+          </div>
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+        </button>
+        <button class="kpi Low" type="button" data-kpi="Low">
+          <div>
+            <div class="kpi-label">Low Risk</div>
+            <div class="kpi-val" id="kpi-low">0</div>
+            <div class="kpi-sub">Strong baseline</div>
+          </div>
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div>
+        </button>
+      </section>
+
+      <!-- GRC Snapshot on Dashboard -->
+      <section class="grc-strip" aria-label="GRC Governance snapshot">
+        <button class="grc-mini" type="button" onclick="switchTab('risks')">
+          <div><div class="gm-lbl">Open Risks</div><div class="gm-val" id="snap-risks">0</div></div>
+          <span class="badge-sm High" id="snap-risk-hi">0 High</span>
+        </button>
+        <button class="grc-mini" type="button" onclick="switchTab('grc')">
+          <div><div class="gm-lbl">Overdue Tasks</div><div class="gm-val" id="snap-overdue">0</div></div>
+          <span class="badge-sm Medium">Alerts</span>
+        </button>
+        <button class="grc-mini" type="button" onclick="switchTab('controls')">
+          <div><div class="gm-lbl">GRC Readiness</div><div class="gm-val" id="snap-ready">0%</div></div>
+          <span class="badge-sm Low">4 Frameworks</span>
+        </button>
+        <button class="grc-mini" type="button" onclick="switchTab('vendors')">
+          <div><div class="gm-lbl">Open Incidents</div><div class="gm-val" id="snap-inc">0</div></div>
+          <span class="badge-sm Info">Active</span>
+        </button>
+      </section>
+
+      <div class="overview-grid">
+        <section class="card accent-top" style="margin-bottom:0">
+          <div class="sec-head">
+            <h2>Run Passive Security Scan</h2>
+            <div class="mode-toggle">
+              <button type="button" id="mode-single" class="active">Single URL</button>
+              <button type="button" id="mode-batch">Bulk (max 10)</button>
+            </div>
+          </div>
+          <form id="f">
+            <div id="single-wrap" class="scan-form-row">
+              <div class="url-wrap">
+                <span class="url-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <input type="url" id="u" placeholder="https://your-site.example" aria-label="Website address" required>
+              </div>
+              <button class="btn" id="b" type="submit">Start scan</button>
+            </div>
+            <div id="batch-wrap" style="display:none">
+              <textarea id="u-batch" placeholder="https://site-one.example&#10;https://site-two.example"></textarea>
+              <div style="margin-top:10px"><button class="btn" id="b-batch" type="button">Run batch scan</button></div>
+            </div>
+            <label class="check-row"><input type="checkbox" id="ok" required> I own these site(s) or have permission to test them</label>
+          </form>
+          <p id="msg" class="msg" role="status"></p>
+          <div id="batch-out" style="margin-top:12px"></div>
+        </section>
+
+        <section class="card" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:center">
+          <div class="sec-head" style="margin-bottom:10px"><h2>Portfolio Risk Mix</h2></div>
+          <div class="donut-card">
+            <div id="portfolio-donut" class="donut">
+              <div class="donut-hole"><strong id="donut-total">0</strong><span>Scans</span></div>
+            </div>
+            <div class="donut-legend">
+              <div class="dl-row"><span class="dl-left"><i class="dl-dot High"></i>High Risk</span><strong id="dl-high">0</strong></div>
+              <div class="dl-row"><span class="dl-left"><i class="dl-dot Medium"></i>Medium Risk</span><strong id="dl-med">0</strong></div>
+              <div class="dl-row"><span class="dl-left"><i class="dl-dot Low"></i>Low Risk</span><strong id="dl-low">0</strong></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section id="out" aria-live="polite"></section>
+
+      <!-- SCORE TREND CHART -->
+      <section class="card" id="trend-card">
+        <div class="sec-head">
+          <h2>Risk Score Trend</h2>
+          <select id="trend-target" style="width:auto;min-width:190px;padding:6px 10px;font-size:.82rem"><option value="All">All targets</option></select>
+        </div>
+        <div id="trend-chart" style="width:100%;overflow-x:auto"></div>
+        <p class="note">Dashed lines show risk thresholds: Medium (10) and High (25). Hover any point for details.</p>
+      </section>
+
+      <!-- SCAN COMPARISON PANEL -->
+      <section class="card" id="compare-card">
+        <div class="sec-head"><h2>Compare Two Scans</h2><span class="meta-chip">New • Fixed • Unchanged</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
+          <div class="field" style="margin:0"><label>Baseline scan</label><select id="cmp-base"></select></div>
+          <div class="field" style="margin:0"><label>Target scan</label><select id="cmp-target"></select></div>
+          <button class="btn btn-sec" id="cmp-btn" type="button">Compare</button>
+        </div>
+        <div id="cmp-out" style="margin-top:12px"></div>
+      </section>
+
+      <section id="hist-card" class="card">
+        <div class="sec-head">
+          <h2>Recent Scan History</h2>
+          <span id="hist-count" class="meta-chip">0 scans</span>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-sec active" type="button" data-hfilter="All">All</button>
+          <button class="btn btn-sec" type="button" data-hfilter="High">High</button>
+          <button class="btn btn-sec" type="button" data-hfilter="Medium">Medium</button>
+          <button class="btn btn-sec" type="button" data-hfilter="Low">Low</button>
+          <input type="search" id="hsearch" placeholder="Search history by URL…" aria-label="Filter history by URL">
+        </div>
+        <ul id="hist" class="list-clean"></ul>
+      </section>
+    </div>
+
+    <!-- GRC OVERVIEW TAB -->
+    <div id="tab-grc" class="tab-panel">
+      <section class="kpi-grid">
+        <button class="kpi total" type="button" onclick="switchTab('risks')">
+          <div><div class="kpi-label">Open Risks</div><div class="kpi-val" id="g-open">0</div><div class="kpi-sub" id="g-total-sub">0 total in register</div></div>
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+        </button>
+        <button class="kpi High" type="button" onclick="switchTab('risks')">
+          <div><div class="kpi-label">Overdue Alerts</div><div class="kpi-val" id="g-overdue">0</div><div class="kpi-sub">Past treatment due date</div></div>
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        </button>
+        <button class="kpi Low" type="button" onclick="switchTab('controls')">
+          <div><div class="kpi-label">Framework Readiness</div><div class="kpi-val" id="g-ready">0%</div><div class="kpi-sub" id="g-ctrl-sub">0/0 controls passed</div></div>
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        </button>
+        <button class="kpi Medium" type="button" onclick="switchTab('policies')">
+          <div><div class="kpi-label">Approved Policies</div><div class="kpi-val" id="g-pol">0</div><div class="kpi-sub" id="g-ven-sub">0 high-risk vendors</div></div>
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        </button>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="sec-head"><h2>5×5 Risk Heat Map</h2><span class="meta-chip">Open risks (L × I)</span></div>
+          <div class="heatmap-wrap"><div id="grc-heatmap" class="heatmap"></div></div>
+          <p class="note">Rows = Impact (5→1), Columns = Likelihood (1→5). Green: 1–5 (Low) • Amber: 6–14 (Medium) • Red: 15–25 (High).</p>
+        </section>
+        <section class="card">
+          <div class="sec-head"><h2>Compliance Framework Readiness</h2><span class="meta-chip">Guidance mapping</span></div>
+          <div id="grc-frameworks" style="display:grid;gap:12px"></div>
+          <p class="note">Educational control mappings for ISO 27001, NIST CSF, PCI DSS &amp; India DPDP Act 2023.</p>
+        </section>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="sec-head"><h2>Overdue Risk Alerts</h2><button class="btn btn-sec" type="button" onclick="switchTab('risks')">Manage risks</button></div>
+          <ul id="grc-overdue-list" class="list-clean"></ul>
+        </section>
+        <section class="card">
+          <div class="sec-head"><h2>Audit Trail (Hash-Chained)</h2><button class="btn btn-sec" id="verify-chain-btn" type="button">Verify integrity</button></div>
+          <p id="chain-msg" class="msg" style="margin:0 0 8px"></p>
+          <ul id="grc-audit-log" class="list-clean"></ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- RISK REGISTER TAB -->
+    <div id="tab-risks" class="tab-panel">
+      <section class="card accent-top">
+        <div class="sec-head"><h2>Add Risk to Register</h2><span id="rk-preview" class="badge-sm Medium">Score 9 • Medium</span></div>
+        <form id="rk-form">
+          <div class="grid-2">
+            <div class="field"><label>Risk title</label><input type="text" id="rk-title" placeholder="e.g. Missing Content-Security-Policy on portal" required></div>
+            <div class="field"><label>Owner</label><input type="text" id="rk-owner" value="Security Team" required></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Target / Asset</label><input type="text" id="rk-target" placeholder="https://your-site.example"></div>
+            <div class="field"><label>Category</label><input type="text" id="rk-cat" value="Web Security"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px">
+            <div class="field"><label>Likelihood (1–5)</label><select id="rk-like"><option value="1">1 - Rare</option><option value="2">2 - Unlikely</option><option value="3" selected>3 - Possible</option><option value="4">4 - Likely</option><option value="5">5 - Almost Certain</option></select></div>
+            <div class="field"><label>Impact (1–5)</label><select id="rk-imp"><option value="1">1 - Minimal</option><option value="2">2 - Minor</option><option value="3" selected>3 - Moderate</option><option value="4">4 - Major</option><option value="5">5 - Severe</option></select></div>
+            <div class="field"><label>Treatment</label><select id="rk-treat"><option>Mitigate</option><option>Accept</option><option>Transfer</option><option>Avoid</option></select></div>
+            <div class="field"><label>Due date</label><input type="text" id="rk-due" placeholder="YYYY-MM-DD (auto)"></div>
+          </div>
+          <div class="field"><label>Treatment plan / Action</label><input type="text" id="rk-plan" placeholder="Define CSP header and deploy via reverse proxy."></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" type="submit">Add risk</button>
+            <a class="btn btn-sec" href="/api/grc/risks/csv">Export Register CSV</a>
+          </div>
+        </form>
+        <p id="rk-msg" class="msg"></p>
+      </section>
+
+      <section class="card">
+        <div class="sec-head"><h2>Risk Register</h2><span id="rk-count" class="meta-chip">0 risks</span></div>
+        <div class="tbl-wrap"><table class="tbl tbl-sm" id="rk-table"></table></div>
+      </section>
+    </div>
+
+    <!-- POLICIES TAB -->
+    <div id="tab-policies" class="tab-panel">
+      <div class="grid-2">
+        <section class="card accent-top">
+          <div class="sec-head"><h2>Create Policy</h2></div>
+          <form id="pol-form">
+            <div class="field"><label>Policy title</label><input type="text" id="pol-title" placeholder="e.g. Web Application Security Policy" required></div>
+            <div class="grid-2">
+              <div class="field"><label>Version</label><input type="text" id="pol-ver" value="1.0"></div>
+              <div class="field"><label>Status</label><select id="pol-status"><option>Draft</option><option>In Review</option><option>Approved</option><option>Retired</option></select></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Category</label><input type="text" id="pol-cat" value="Security"></div>
+              <div class="field"><label>Owner</label><input type="text" id="pol-owner" value="CISO / Lead"></div>
+            </div>
+            <div class="field"><label>Policy summary / text</label><textarea id="pol-content" placeholder="All public-facing web applications must enforce HTTPS, CSP, and quarterly passive reviews."></textarea></div>
+            <button class="btn" type="submit">Save policy</button>
+          </form>
+          <p id="pol-msg" class="msg"></p>
+        </section>
+        <section class="card">
+          <div class="sec-head"><h2>Policy Library &amp; Acknowledgements</h2><span id="pol-count" class="meta-chip">0</span></div>
+          <ul id="pol-list" class="list-clean"></ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- CONTROLS & AUDITS TAB -->
+    <div id="tab-controls" class="tab-panel">
+      <section class="card accent-top">
+        <div class="sec-head"><h2>Control Testing &amp; Compliance Mapping</h2><span id="ctrl-count" class="meta-chip">0 controls</span></div>
+        <div class="toolbar">
+          <button class="btn btn-sec active" type="button" data-fw="All">All</button>
+          <button class="btn btn-sec" type="button" data-fw="ISO 27001">ISO 27001</button>
+          <button class="btn btn-sec" type="button" data-fw="NIST CSF">NIST CSF</button>
+          <button class="btn btn-sec" type="button" data-fw="PCI DSS">PCI DSS</button>
+          <button class="btn btn-sec" type="button" data-fw="DPDP Act">DPDP Act</button>
+        </div>
+        <div class="tbl-wrap"><table class="tbl tbl-sm" id="ctrl-table"></table></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="sec-head"><h2>Add Custom Control</h2></div>
+          <form id="ctrl-form">
+            <div class="grid-2">
+              <div class="field"><label>Code</label><input type="text" id="ctrl-code" placeholder="ISO-A.8.15" required></div>
+              <div class="field"><label>Framework</label><select id="ctrl-fw"><option>ISO 27001</option><option>NIST CSF</option><option>PCI DSS</option><option>DPDP Act</option></select></div>
+            </div>
+            <div class="field"><label>Control name</label><input type="text" id="ctrl-name" placeholder="Logging &amp; monitoring enabled" required></div>
+            <div class="grid-2">
+              <div class="field"><label>Owner</label><input type="text" id="ctrl-owner" value="SecOps"></div>
+              <div class="field"><label>Status</label><select id="ctrl-status"><option>Untested</option><option>Pass</option><option>Partial</option><option>Fail</option></select></div>
+            </div>
+            <div class="field"><label>Evidence note</label><input type="text" id="ctrl-ev" placeholder="Link or reference to proof"></div>
+            <button class="btn" type="submit">Add control</button>
+          </form>
+        </section>
+        <section class="card">
+          <div class="sec-head"><h2>Audit Management</h2></div>
+          <form id="aud-form">
+            <div class="grid-2">
+              <div class="field"><label>Audit title</label><input type="text" id="aud-title" placeholder="Q1 Web Security Audit" required></div>
+              <div class="field"><label>Auditor</label><input type="text" id="aud-auditor" value="Internal Audit"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Audit date</label><input type="text" id="aud-date" placeholder="YYYY-MM-DD"></div>
+              <div class="field"><label>Status</label><select id="aud-status"><option>Planned</option><option>In Progress</option><option>Completed</option></select></div>
+            </div>
+            <div class="field"><label>Scope / Findings summary</label><input type="text" id="aud-scope" placeholder="Public web apps &amp; APIs"></div>
+            <button class="btn" type="submit">Log audit</button>
+          </form>
+          <ul id="aud-list" class="list-clean" style="margin-top:12px"></ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- VENDORS & INCIDENTS TAB -->
+    <div id="tab-vendors" class="tab-panel">
+      <div class="grid-2">
+        <section class="card accent-top">
+          <div class="sec-head"><h2>Vendor Risk Assessment</h2></div>
+          <form id="ven-form">
+            <div class="grid-2">
+              <div class="field"><label>Vendor name</label><input type="text" id="ven-name" placeholder="e.g. Cloud Hosting Corp" required></div>
+              <div class="field"><label>Category</label><input type="text" id="ven-cat" value="SaaS"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Data access</label><select id="ven-data"><option>None</option><option selected>Internal</option><option>Confidential</option><option>PII</option></select></div>
+              <div class="field"><label>Questionnaire score (0–100)</label><input type="number" id="ven-score" value="75" min="0" max="100" required></div>
+            </div>
+            <div class="field"><label>Notes / Controls verified</label><input type="text" id="ven-notes" placeholder="SOC 2 report reviewed"></div>
+            <button class="btn" type="submit">Assess vendor</button>
+          </form>
+          <ul id="ven-list" class="list-clean" style="margin-top:12px"></ul>
+        </section>
+
+        <section class="card accent-top">
+          <div class="sec-head"><h2>Incident Management</h2></div>
+          <form id="inc-form">
+            <div class="field"><label>Incident title</label><input type="text" id="inc-title" placeholder="e.g. Exposed staging .env detected" required></div>
+            <div class="grid-2">
+              <div class="field"><label>Severity</label><select id="inc-sev"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+              <div class="field"><label>Status</label><select id="inc-status"><option>Open</option><option>Investigating</option><option>Contained</option><option>Resolved</option></select></div>
+            </div>
+            <div class="field"><label>Root cause</label><input type="text" id="inc-rc" placeholder="Misconfigured web server rule"></div>
+            <div class="field"><label>Corrective action</label><input type="text" id="inc-ca" placeholder="Blocked dotfiles and rotated keys"></div>
+            <button class="btn" type="submit">Log incident</button>
+          </form>
+          <ul id="inc-list" class="list-clean" style="margin-top:12px"></ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- OSINT RECON TAB -->
+    <div id="tab-osint" class="tab-panel">
+      <section class="card">
+        <div class="sec-head"><h2>Keyless OSINT Tool Status</h2><span class="meta-chip">No API keys required</span></div>
+        <div id="osint-tools" class="pill-list"></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card accent-top">
+          <div class="sec-head"><h2>Run Passive OSINT Lookup</h2></div>
+          <p class="note" style="margin:0 0 12px">Uses keyless public sources (crt.sh, rdap.org, DNS) plus optional local passive CLIs (subfinder/amass) if installed.</p>
+          <form id="osint-form">
+            <div class="field"><label>Domain name</label><input type="text" id="osint-domain" placeholder="example.com" required></div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin:8px 0;font-size:.84rem;color:var(--muted)">
+              <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="os-dns" checked> DNS &amp; SPF/DMARC</label>
+              <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="os-rdap" checked> RDAP / WHOIS</label>
+              <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="os-crt" checked> crt.sh Certs &amp; Subdomains</label>
+            </div>
+            <label class="check-row"><input type="checkbox" id="osint-ok" required> I have permission to assess this domain</label>
+            <div style="margin-top:12px"><button class="btn" id="osint-btn" type="submit">Run OSINT recon</button></div>
+          </form>
+          <p id="osint-msg" class="msg"></p>
+        </section>
+
+        <section class="card accent-top">
+          <div class="sec-head"><h2>Import ZAP Baseline JSON</h2><span class="meta-chip">-J report.json</span></div>
+          <p class="note" style="margin:0 0 10px">No ZAP API needed: run ZAP baseline locally with <code>-J report.json</code>, then upload/paste it here to view risk scores and push alerts to the GRC Risk Register.</p>
+          <div class="field"><label>Upload report.json</label><input type="file" id="zap-file" accept=".json"></div>
+          <div class="field"><label>Or paste ZAP JSON</label><textarea id="zap-in" style="min-height:80px" placeholder='{"site":[{"@name":"https://example.com","alerts":[...]}]}'></textarea></div>
+          <button class="btn" id="zap-btn" type="button">Import ZAP report</button>
+          <p id="zap-msg" class="msg"></p>
+        </section>
+      </div>
+
+      <section id="osint-out"></section>
+
+      <!-- GOOGLE DORKING / SEARCH EXPOSURE SELF-AUDIT -->
+      <section class="card accent-top">
+        <div class="sec-head"><h2>Search Exposure Audit (Google Dorks)</h2><span class="meta-chip">Manual browser links</span></div>
+        <p class="note" style="margin:0 0 12px">Generate domain-scoped defensive search queries to review what Google, Bing, and DuckDuckGo index about your own authorized domain. WebGuard does not scrape search engines automatically.</p>
+        <form id="dork-form">
+          <div class="scan-form-row">
+            <input type="text" id="dork-domain" placeholder="example.com" style="flex:1;min-width:200px" required>
+            <button class="btn" id="dork-btn" type="submit">Generate dorks</button>
+          </div>
+          <label class="check-row"><input type="checkbox" id="dork-ok" required> I own this domain or have permission to audit it</label>
+        </form>
+        <p id="dork-msg" class="msg"></p>
+        <div id="dork-custom" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+          <div class="sub-label">Custom Domain-Scoped Query Builder</div>
+          <div style="display:grid;grid-template-columns:160px 1fr auto;gap:8px;align-items:center">
+            <select id="dc-op">
+              <option value="inurl:">inurl:</option>
+              <option value="intitle:">intitle:</option>
+              <option value="filetype:">filetype:</option>
+              <option value="intext:">intext:</option>
+              <option value="phrase">Exact phrase</option>
+            </select>
+            <input type="text" id="dc-val" placeholder="e.g. pdf, staging, login, swagger">
+            <button class="btn btn-sec" id="dc-go" type="button">Build query</button>
+          </div>
+          <div id="dc-out" style="margin-top:8px"></div>
+        </div>
+        <div id="dork-out" style="margin-top:14px"></div>
+      </section>
+
+      <section class="card">
+        <div class="sec-head"><h2>OSINT History</h2><span id="osint-hcount" class="meta-chip">0</span></div>
+        <ul id="osint-hist" class="list-clean"></ul>
+      </section>
+    </div>
+
+    <!-- TEMPLATES TAB -->
+    <div id="tab-templates" class="tab-panel">
+      <div class="grid-2">
+        <section class="card accent-top">
+          <div class="sec-head"><h2>Add Custom Passive Template</h2></div>
+          <p class="note" style="margin:0 0 12px">Declarative passive checks (GET only, same-origin path validated).</p>
+          <form id="tpl-form">
+            <div class="field"><label>Template name</label><input type="text" id="tpl-name" placeholder="e.g. Exposed actuator health" required></div>
+            <div class="grid-2">
+              <div class="field"><label>Severity</label>
+                <select id="tpl-sev"><option>Info</option><option>Low</option><option selected>Medium</option><option>High</option></select>
+              </div>
+              <div class="field"><label>Category</label><input type="text" id="tpl-cat" value="Exposure"></div>
+            </div>
+            <div class="field"><label>Path (starts with /)</label><input type="text" id="tpl-path" placeholder="/actuator/health" required></div>
+            <div class="grid-2">
+              <div class="field"><label>Match type</label>
+                <select id="tpl-mt">
+                  <option value="status_200_contains">HTTP 200 contains text</option>
+                  <option value="status_200_regex">HTTP 200 matches regex</option>
+                  <option value="status_200">HTTP 200 status</option>
+                  <option value="header_exists">Response header exists</option>
+                  <option value="header_missing">Response header missing</option>
+                </select>
+              </div>
+              <div class="field"><label>Match value</label><input type="text" id="tpl-mv" placeholder="e.g. UP or X-Debug"></div>
+            </div>
+            <div class="field"><label>Fix recommendation</label><input type="text" id="tpl-fix" value="Restrict access to internal networks only."></div>
+            <button class="btn" type="submit">Save template</button>
+          </form>
+          <p id="tpl-msg" class="msg"></p>
+        </section>
+
+        <section class="card">
+          <div class="sec-head"><h2>Active Template Library</h2><span id="tpl-count" class="meta-chip">0</span></div>
+          <div class="sub-label">Custom Templates</div>
+          <ul id="tpl-custom" class="list-clean"></ul>
+          <div class="sub-label" style="margin-top:16px">Built-in Passive Checks</div>
+          <ul id="tpl-builtin" class="list-clean"></ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- SCHEDULES TAB -->
+    <div id="tab-schedules" class="tab-panel">
+      <div class="grid-2">
+        <section class="card accent-top">
+          <div class="sec-head"><h2>Schedule Recurring Scan</h2></div>
+          <p class="note" style="margin:0 0 12px">Monitors run automatically while WebGuard is active on your computer.</p>
+          <form id="sch-form">
+            <div class="field"><label>Target URL</label><input type="url" id="sch-url" placeholder="https://your-site.example" required></div>
+            <div class="field"><label>Interval (hours)</label><input type="number" id="sch-hrs" value="24" min="1" max="720" required></div>
+            <label class="check-row"><input type="checkbox" id="sch-ok" required> I own this site or have permission to monitor it</label>
+            <div style="margin-top:12px"><button class="btn" type="submit">Create schedule</button></div>
+          </form>
+          <p id="sch-msg" class="msg"></p>
+        </section>
+        <section class="card">
+          <div class="sec-head"><h2>Scheduled Monitors</h2><span id="sch-count" class="meta-chip">0</span></div>
+          <ul id="sch-list" class="list-clean"></ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- HTTP INSPECTOR TAB -->
+    <div id="tab-inspector" class="tab-panel">
+      <section class="card accent-top">
+        <div class="sec-head"><h2>Safe HTTP Request Inspector</h2><span class="meta-chip">GET / HEAD / OPTIONS only</span></div>
+        <p class="note" style="margin:0 0 12px">Inspect response headers, TLS details, and caching behavior on authorized targets.</p>
+        <form id="ins-form">
+          <div class="scan-form-row">
+            <select id="ins-method" style="width:120px;flex:0 0 auto"><option>GET</option><option>HEAD</option><option>OPTIONS</option></select>
+            <input type="url" id="ins-url" placeholder="https://your-site.example" style="flex:1" required>
+            <button class="btn" id="ins-btn" type="submit">Send request</button>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label>Optional request headers (one per line: Header-Name: value)</label>
+            <textarea id="ins-hdrs" style="min-height:70px" placeholder="Accept: text/html&#10;Origin: https://example.com"></textarea>
+          </div>
+          <label class="check-row"><input type="checkbox" id="ins-ok" required> I own this site or have permission to inspect it</label>
+        </form>
+        <p id="ins-msg" class="msg"></p>
+      </section>
+      <section id="ins-out"></section>
+    </div>
+
+    <!-- DECODER TAB -->
+    <div id="tab-decoder" class="tab-panel">
+      <section class="card accent-top">
+        <div class="sec-head"><h2>Encoder / Decoder &amp; JWT Inspector</h2><span class="meta-chip">Local utility</span></div>
+        <p class="note" style="margin:0 0 12px">JWT decode is read-only and does not verify cryptographic signatures.</p>
+        <div class="grid-2">
+          <div>
+            <div class="field"><label>Transform</label>
+              <select id="dec-mode">
+                <option value="base64_decode">Base64 Decode</option>
+                <option value="base64_encode">Base64 Encode</option>
+                <option value="url_decode">URL Decode</option>
+                <option value="url_encode">URL Encode</option>
+                <option value="html_decode">HTML Entities Decode</option>
+                <option value="html_encode">HTML Entities Encode</option>
+                <option value="hex_decode">Hex Decode</option>
+                <option value="hex_encode">Hex Encode</option>
+                <option value="jwt_decode">JWT Read-Only Decode</option>
+              </select>
+            </div>
+            <div class="field"><label>Input</label><textarea id="dec-in" placeholder="Paste text, Base64, URL-encoded string, or JWT…"></textarea></div>
+            <button class="btn" id="dec-btn" type="button">Transform</button>
+            <p id="dec-msg" class="msg"></p>
+          </div>
+          <div>
+            <div class="sec-head"><span class="sub-label" style="margin:0">Output</span><button class="btn btn-sec" id="dec-copy" type="button">Copy output</button></div>
+            <pre id="dec-out" class="code" style="min-height:185px"></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SBOM & SECRETS TAB -->
+    <div id="tab-sbom" class="tab-panel">
+      <section class="card accent-top">
+        <div class="sec-head"><h2>SBOM Generator &amp; Secret Hygiene</h2><span class="meta-chip">Offline • CycloneDX 1.5</span></div>
+        <p class="note" style="margin:0 0 12px">Upload or paste <code>requirements.txt</code>, <code>package.json</code>, or config text. Detected secret values are masked in output.</p>
+        <div class="grid-2">
+          <div class="field"><label>File name</label><input type="text" id="sbom-name" value="requirements.txt"></div>
+          <div class="field"><label>Or load local file</label><input type="file" id="sbom-file" accept=".txt,.json,.env,.yml,.yaml,.ini,.cfg"></div>
+        </div>
+        <div class="field"><label>Manifest or config content</label><textarea id="sbom-in" placeholder="fastapi==0.115.0&#10;requests>=2.0.0"></textarea></div>
+        <label class="check-row" style="margin:0 0 12px"><input type="checkbox" id="sbom-cve"> Check known CVEs via OSV.dev (free, no API key, requires internet)</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="sbom-btn" type="button">Analyze &amp; generate SBOM</button>
+          <button class="btn btn-sec" id="sbom-dl" type="button" disabled>Download CycloneDX JSON</button>
+        </div>
+        <p id="sbom-msg" class="msg"></p>
+      </section>
+      <section id="sbom-out"></section>
+    </div>
+
+    <!-- CI/CD TAB -->
+    <div id="tab-cicd" class="tab-panel">
+      <div class="grid-2">
+        <section class="card accent-top">
+          <div class="sec-head"><h2>CI/CD Risk Gate Tester</h2><span class="meta-chip">POST /api/ci/scan</span></div>
+          <form id="ci-form">
+            <div class="field"><label>Target URL</label><input type="url" id="ci-url" placeholder="https://your-site.example" required></div>
+            <div class="field"><label>Fail build when risk reaches</label>
+              <select id="ci-fail"><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select>
+            </div>
+            <label class="check-row"><input type="checkbox" id="ci-ok" required> I own this site or have permission to scan it</label>
+            <div style="margin-top:12px"><button class="btn" id="ci-btn" type="submit">Run CI gate check</button></div>
+          </form>
+          <p id="ci-msg" class="msg"></p>
+          <pre id="ci-out" class="code" style="display:none"></pre>
+        </section>
+        <section class="card">
+          <div class="sec-head"><h2>Automation Snippets</h2></div>
+          <div class="sub-label">cURL Gate Check</div>
+          <pre class="code" id="snip-curl">curl -s -X POST http://127.0.0.1:8000/api/ci/scan \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://your-site.example","authorised":true,"fail_on":"High"}'</pre>
+          <div class="sub-label" style="margin-top:12px">SARIF Export (GitHub Code Scanning)</div>
+          <pre class="code">curl -s http://127.0.0.1:8000/api/scans/1/sarif -o webguard.sarif</pre>
+          <p class="note">Use <code>/api/scans/{id}/csv</code> or <code>/api/scans/{id}/json</code> for issue trackers and BI tools.</p>
+        </section>
+      </div>
+    </div>
+    <!-- USERS & INTEGRITY TAB (ADMIN) -->
+    <div id="tab-admin" class="tab-panel">
+      <div class="grid-2">
+        <section class="card accent-top">
+          <div class="sec-head"><h2>User Accounts &amp; RBAC</h2><span class="meta-chip">Admin only</span></div>
+          <p class="note" style="margin:0 0 12px">Roles: <strong>Viewer</strong> (read-only), <strong>Auditor</strong> (controls/audits/policy ack), <strong>Risk Manager</strong> (scans/OSINT/risks/policies), <strong>Admin</strong> (full access + deletes + users).</p>
+          <form id="user-form">
+            <div class="grid-2">
+              <div class="field"><label>Username</label><input type="text" id="nu-name" required minlength="3"></div>
+              <div class="field"><label>Role</label><select id="nu-role"><option>Viewer</option><option>Auditor</option><option>Risk Manager</option><option>Admin</option></select></div>
+            </div>
+            <div class="field"><label>Password (min 8 chars)</label><input type="password" id="nu-pass" required minlength="8"></div>
+            <button class="btn" type="submit">Create user</button>
+          </form>
+          <p id="user-msg" class="msg"></p>
+          <ul id="user-list" class="list-clean" style="margin-top:12px"></ul>
+        </section>
+        <section class="card accent-top">
+          <div class="sec-head"><h2>Integrity &amp; Demo Setup</h2></div>
+          <p class="note" style="margin:0 0 10px">Audit log entries are append-only through the app and linked with SHA-256 hashes (tamper-evident against direct SQLite edits).</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sec" id="adm-verify-btn" type="button">Verify Audit Hash Chain</button>
+            <a class="btn btn-sec" href="/api/grc/audit-log/anchor">Export Root Hash Anchor</a>
+            <button class="btn btn-sec" id="adm-seed-btn" type="button">Populate GRC Demo Data</button>
+          </div>
+          <div id="adm-sec-chips" class="pill-list" style="margin-top:12px"></div>
+          <p id="adm-msg" class="msg" style="margin-top:10px"></p>
+          <div class="note" style="margin-top:14px">Direct project report download: <a href="/api/project-report" style="color:var(--brand-1);font-weight:700">Download WebGuard_Project_Report.pdf</a></div>
+        </section>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let currentScan=null, allScans=[], findingFilter='All', findingQuery='', histFilter='All', histQuery='', lastSbom=null, initialLoaded=false;
+
+const TAB_META={
+  dash:['Security Overview','Monitor risk posture, run passive assessments, and review compliance baselines.'],
+  grc:['GRC Overview','Track risk heat map, compliance framework readiness, overdue alerts, and audit trail.'],
+  risks:['Risk Register','Score, assign owners, treat (mitigate/accept/transfer/avoid), and link scanner findings.'],
+  policies:['Policy Management','Store, version, approve policies, and record team acknowledgements.'],
+  controls:['Controls & Audits','Test controls with evidence across ISO 27001, NIST CSF, PCI DSS & DPDP Act.'],
+  vendors:['Vendors & Incidents','Assess third-party vendor risk and track security incidents to resolution.'],
+  templates:['Passive Check Templates','Browse built-in rules and create custom same-origin passive checks.'],
+  schedules:['Scheduled Monitors','Automate recurring passive scans and review monitor status.'],
+  osint:['OSINT Reconnaissance','Keyless passive domain intel (crt.sh, RDAP/WHOIS, DNS) and ZAP JSON import.'],
+  inspector:['HTTP Inspector','Send safe read-only GET, HEAD, or OPTIONS requests to inspect headers and TLS.'],
+  decoder:['Encoder & Decoder','Transform Base64, URL, HTML, Hex values or read JWT payloads locally.'],
+  sbom:['SBOM & Secret Hygiene','Generate CycloneDX 1.5 SBOMs and scan pasted manifests for masked secrets.'],
+  cicd:['CI/CD Automation','Test risk-gate thresholds and export SARIF, CSV, or JSON reports.'],
+  admin:['Users & Integrity','Manage RBAC user accounts, verify audit hash chain, and load demo data.'],
+};
+
+let fwFilter='All', allControls=[], currentUser=null, csrfToken=null, authNeedsSetup=false;
+const _rawFetch=window.fetch.bind(window);
+window.fetch=(url,opts={})=>{
+  const method=(opts.method||'GET').toUpperCase();
+  const isApi=typeof url==='string'&&url.startsWith('/api/');
+  const headers={...(opts.headers||{})};
+  if(isApi&&csrfToken&&['POST','PUT','PATCH','DELETE'].includes(method)){
+    headers['X-CSRF-Token']=csrfToken;
+  }
+  return _rawFetch(url,{...opts,headers,credentials:'same-origin'});
+};
+function grcFetch(url,opts={}){
+  const headers={'Content-Type':'application/json',...(opts.headers||{})};
+  return fetch(url,{...opts,headers});
+}
+
+function el(tag,text,parent,cls){
+  const e=document.createElement(tag);
+  if(text!==undefined&&text!==null)e.textContent=text;
+  if(cls)e.className=cls;
+  if(parent)parent.append(e);
+  return e;
+}
+
+// Theme toggle
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  $('theme-btn').textContent=t==='dark'?'Switch to Light Mode':'Switch to Dark Mode';
+}
+const savedTheme=localStorage.getItem('wg-theme');
+if(savedTheme){applyTheme(savedTheme);}
+else{$('theme-btn').textContent=(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'Switch to Light Mode':'Switch to Dark Mode';}
+$('theme-btn').onclick=()=>{
+  const cur=document.documentElement.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  const next=cur==='dark'?'light':'dark';
+  localStorage.setItem('wg-theme',next);
+  applyTheme(next);
+};
+
+// Navigation
+function switchTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
+  const [title,sub]=TAB_META[name]||TAB_META.dash;
+  $('page-title').textContent=title;
+  $('page-sub').textContent=sub;
+  $('print-btn').style.display=name==='dash'?'inline-flex':'none';
+  if(name==='templates')loadTemplates();
+  if(name==='schedules')loadSchedules();
+  if(name==='osint'){loadOsintTools();loadOsintHistory();}
+  if(name==='grc')loadGrcOverview();
+  if(name==='risks')loadRisks();
+  if(name==='policies')loadPolicies();
+  if(name==='controls'){loadControls();loadAudits();}
+  if(name==='vendors'){loadVendors();loadIncidents();}
+  if(name==='admin'){loadUsers();loadAlertStatus();}
+}
+document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$('quick-new').onclick=()=>{switchTab('dash');$('u').focus();$('u').scrollIntoView({behavior:'smooth',block:'center'});};
+
+function setBusy(busy){
+  $('status-pill').classList.toggle('scanning',busy);
+  $('status-txt').textContent=busy?'Scanning…':'Engine Ready';
+  const btn=$('b');btn.disabled=busy;btn.replaceChildren();
+  if(busy){el('span','',btn,'spinner');el('span','Scanning…',btn);}else{btn.textContent='Start scan';}
+}
+
+function getLevel(s){
+  if(s.risk_level)return s.risk_level;
+  const high=(s.findings||[]).some(f=>f.severity==='High');
+  const med=(s.findings||[]).some(f=>f.severity==='Medium');
+  if(high||s.score>=25)return 'High';
+  if(med||s.score>=10)return 'Medium';
+  return 'Low';
+}
+
+function getCounts(s){
+  if(s.summary)return s.summary;
+  const c={High:0,Medium:0,Low:0,Info:0};
+  for(const f of (s.findings||[]))c[f.severity]=(c[f.severity]||0)+1;
+  return c;
+}
+
+function gaugeGradient(score,lvl){
+  const pct=Math.max(2,Math.min(100,score));
+  const color=lvl==='High'?'#f43f5e':(lvl==='Medium'?'#f59e0b':'#10b981');
+  return `conic-gradient(${color} ${pct}%, var(--ring-track) ${pct}% 100%)`;
+}
+
+function updatePortfolioDonut(stats){
+  const by=(stats&&stats.by_level)||{};
+  const h=by.High||0, m=by.Medium||0, l=by.Low||0, total=h+m+l;
+  $('donut-total').textContent=String(total);
+  $('dl-high').textContent=String(h);
+  $('dl-med').textContent=String(m);
+  $('dl-low').textContent=String(l);
+  const donut=$('portfolio-donut');
+  if(!total){donut.style.background='conic-gradient(var(--ring-track) 0 100%)';return;}
+  const hp=(h/total)*100;
+  const mp=hp+(m/total)*100;
+  donut.style.background=`conic-gradient(#f43f5e 0% ${hp}%, #f59e0b ${hp}% ${mp}%, #10b981 ${mp}% 100%)`;
+}
+
+function copySummary(s,btn){
+  const c=getCounts(s);
+  const lines=[
+    `WebGuard Scan Summary`,
+    `Target: ${s.target}`,
+    `Date: ${s.at}`,
+    `Risk Level: ${getLevel(s).toUpperCase()} (${s.score}/100)`,
+    `Reason: ${s.risk_reason||''}`,
+    `Findings: High ${c.High||0}, Medium ${c.Medium||0}, Low ${c.Low||0}, Info ${c.Info||0} | Passed: ${(s.passed||[]).length}`,
+  ];
+  for(const f of (s.findings||[]))lines.push(`- [${f.severity}] ${f.title}: ${f.evidence}`);
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>{
+    const prev=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=prev,1500);
+  }).catch(()=>{btn.textContent='Copy failed';});
+}
+
+function renderFindings(container,s){
+  container.replaceChildren();
+  const q=findingQuery.trim().toLowerCase();
+  const list=(s.findings||[]).filter(f=>{
+    if(findingFilter!=='All'&&f.severity!==findingFilter)return false;
+    if(!q)return true;
+    return [f.title,f.evidence,f.fix,f.severity,f.kind,f.category].some(v=>(v||'').toLowerCase().includes(q));
+  });
+  if(!list.length){
+    el('div',(s.findings||[]).length?'No findings match the current filter.':'No issues found by these automated checks. This does not prove the site is secure.',container,'empty-state');
+    return;
+  }
+  for(const f of list){
+    const origIdx=(s.findings||[]).indexOf(f);
+    const a=el('article','',container,'finding '+f.severity);
+    const head=el('div','',a,'finding-head');
+    el('span',f.severity,head,'badge-sm '+(f.severity==='Low'?'Low-sev':f.severity));
+    el('strong',f.title,head);
+    el('span',f.kind||'Warning',head,'kind-tag');
+    if(s.id){
+      const addBtn=el('button','+ Risk Register',head,'btn btn-sec');
+      addBtn.type='button';addBtn.style.padding='2px 9px';addBtn.style.fontSize='.72rem';
+      addBtn.onclick=async()=>{
+        const r=await grcFetch(`/api/grc/import-scan/${s.id}`,{method:'POST',body:JSON.stringify({owner:(currentUser&&currentUser.username)||'Security Team',finding_index:origIdx})});
+        if(r.ok){const d=await r.json();addBtn.textContent=d.imported?'Added!':'In Register';loadGrcSnapshot();
+
+}
+      };
+    }
+    const body=el('div','',a,'finding-body');
+    const ev=el('div','',body,'finding-box');el('b','Evidence:',ev);el('span',' '+f.evidence,ev);
+    const fx=el('div','',body,'finding-box fix');el('b','Fix:',fx);el('span',' '+f.fix,fx);
+    if(f.controls){
+      const pl=el('div','',body,'pill-list');
+      for(const [fw,codes] of Object.entries(f.controls)){
+        for(const code of codes)el('span',`${fw}: ${code}`,pl,'ctrl-tag');
+      }
+    }
+  }
+}
+
+function show(s,resetFilter=true){
+  currentScan=s;
+  if(resetFilter){findingFilter='All';findingQuery='';}
+  const o=$('out');o.replaceChildren();
+  const wrap=el('div','',o);
+  const lvl=getLevel(s), c=getCounts(s), passed=s.passed||[], meta=s.meta||{};
+
+  // Hero
+  const hero=el('div','',wrap,'report-hero '+lvl);
+  const left=el('div','',hero);
+  const titleRow=el('div','',left,'risk-title');
+  el('span',`${lvl} Risk`,titleRow,'risk-pill '+lvl);
+  el('span','Executive Security Assessment',titleRow,'risk-heading');
+  el('p',s.risk_reason||'',left,'risk-reason');
+  el('p',`${s.target}  •  Scanned ${s.at}${s.source&&s.source!=='manual'?`  •  ${s.source}`:''}`,left,'target-line');
+  if(lvl==='High'&&s.score<25)el('div','Overall risk escalated to HIGH because a High-severity finding was detected.',left,'escalation');
+
+  const gauge=el('div','',hero,'gauge');gauge.style.background=gaugeGradient(s.score,lvl);
+  const inner=el('div','',gauge,'gauge-inner');
+  el('div',String(s.score),inner,'gauge-num '+lvl);
+  el('div','/ 100 risk',inner,'gauge-lbl');
+
+  // Analytics & actions
+  const aCard=el('div','',wrap,'card');
+  const meterRow=el('div','',aCard,'meter-row');
+  const mCol=el('div','',meterRow);
+  el('div','Risk Threshold Scale (not CVSS)',mCol,'sub-label');
+  const meter=el('div','',mCol,'meter');
+  const marker=el('div','',meter,'meter-marker');marker.style.left=Math.max(0,Math.min(100,s.score))+'%';
+  const ml=el('div','',mCol,'meter-labels');el('span','Low 0–9',ml);el('span','Medium 10–24',ml);el('span','High 25+',ml);
+
+  const dCol=el('div','',meterRow);
+  el('div','Check Distribution',dCol,'sub-label');
+  const dBar=el('div','',dCol,'dist-bar');
+  const parts=[['High',c.High||0],['Medium',c.Medium||0],['Low',c.Low||0],['Info',c.Info||0],['Passed',passed.length]];
+  const tot=parts.reduce((a,[,n])=>a+n,0)||1;
+  for(const [k,n] of parts){if(n>0){const seg=el('div','',dBar,'dist-seg '+k);seg.style.width=((n/tot)*100)+'%';}}
+  const lg=el('div','',dCol,'dist-legend');
+  for(const [k,n] of parts){const it=el('span','',lg);el('i','',it,'sw '+k);el('span',`${k} (${n})`,it);}
+
+  const chips=el('div','',aCard,'meta-strip');
+  if(meta.status)el('span',`HTTP ${meta.status}`,chips,'meta-chip '+(meta.status<400?'good':(meta.status<500?'warn':'bad')));
+  if(meta.https!==undefined)el('span',meta.https?'HTTPS':'HTTP (Unencrypted)',chips,'meta-chip '+(meta.https?'good':'bad'));
+  if(meta.tls_version)el('span',meta.tls_version,chips,'meta-chip '+(['SSLv2','SSLv3','TLSv1','TLSv1.1'].includes(meta.tls_version)?'warn':'good'));
+  if(meta.cipher)el('span',meta.cipher,chips,'meta-chip');
+  if(meta.cert_days_left!==undefined&&meta.cert_days_left!==null){
+    el('span',`Cert ${meta.cert_days_left}d left`,chips,'meta-chip '+(meta.cert_days_left<0?'bad':(meta.cert_days_left<30?'warn':'good')));
+  }
+  if(meta.cert_issuer)el('span',`Issuer: ${meta.cert_issuer}`,chips,'meta-chip');
+  if(meta.redirects)el('span',`${meta.redirects} redirect${meta.redirects===1?'':'s'}`,chips,'meta-chip');
+  if(meta.duration_ms!==undefined)el('span',`${meta.duration_ms} ms`,chips,'meta-chip');
+
+  const acts=el('div','',aCard,'actions');
+  el('a','Download PDF',acts,'btn').href='/api/reports/'+s.id;
+  el('a','JSON',acts,'btn btn-sec').href='/api/scans/'+s.id+'/json';
+  el('a','CSV',acts,'btn btn-sec').href='/api/scans/'+s.id+'/csv';
+  el('a','SARIF (CI)',acts,'btn btn-sec').href='/api/scans/'+s.id+'/sarif';
+  const cp=el('button','Copy summary',acts,'btn btn-sec');cp.type='button';cp.onclick=()=>copySummary(s,cp);
+  const re=el('button','Rescan',acts,'btn btn-sec');re.type='button';
+  re.onclick=()=>{$('u').value=s.target;if($('ok').checked)$('f').requestSubmit();else $('u').focus();};
+  const pushGrc=el('button','Push all to Risk Register',acts,'btn btn-sec');pushGrc.type='button';
+  pushGrc.onclick=async()=>{
+    pushGrc.disabled=true;pushGrc.textContent='Importing…';
+    const r=await grcFetch(`/api/grc/import-scan/${s.id}`,{method:'POST',body:JSON.stringify({owner:(currentUser&&currentUser.username)||'Security Team'})});
+    if(r.ok){const d=await r.json();pushGrc.textContent=`Added ${d.imported} (${d.skipped} existing)`;loadGrcSnapshot();
+
+}
+    else{pushGrc.textContent='Import failed';}
+    setTimeout(()=>{pushGrc.disabled=false;},1200);
+  };
+
+  // Summary tiles
+  const grid=el('div','',wrap,'summary-grid');
+  const fCard=el('div','',wrap,'card');
+  const fContainer=el('div','',fCard);
+  const statBoxes=[];
+  for(const [label,num,key] of parts){
+    const box=el('button','',grid,'stat-box '+key);box.type='button';
+    el('span',String(num),box,'num');el('span',label,box,'lbl');
+    box.onclick=()=>{
+      if(key==='Passed'){const d=$('passed-details');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'nearest'});}return;}
+      findingFilter=findingFilter===key?'All':key;updateFilterUI();renderFindings(fContainer,s);
+    };
+    statBoxes.push([key,box]);
+  }
+
+  // Findings card
+  const fHead=el('div','',fCard,'sec-head');el('h2',`Findings (${(s.findings||[]).length})`,fHead);
+  const bar=el('div','',fCard,'toolbar');
+  const fBtns=[];
+  for(const k of ['All','High','Medium','Low','Info']){
+    const b=el('button',k,bar,'btn btn-sec');b.type='button';
+    b.onclick=()=>{findingFilter=k;updateFilterUI();renderFindings(fContainer,s);};
+    fBtns.push([k,b]);
+  }
+  const fSearch=el('input','',bar);fSearch.type='search';fSearch.placeholder='Search findings…';fSearch.value=findingQuery;
+  fSearch.oninput=()=>{findingQuery=fSearch.value;renderFindings(fContainer,s);};
+  fCard.append(fContainer);
+  function updateFilterUI(){
+    for(const [k,b] of fBtns)b.classList.toggle('active',findingFilter===k);
+    for(const [k,box] of statBoxes)box.classList.toggle('active',findingFilter===k);
+  }
+  updateFilterUI();renderFindings(fContainer,s);
+
+  // Compliance baseline
+  const comp=s.compliance||[];
+  if(comp.length){
+    const cc=el('div','',wrap,'card');
+    el('div','',cc,'sec-head').append(el('h2','Compliance Baseline',null));
+    const cg=el('div','',cc,'comp-grid');
+    for(const item of comp){
+      const ci=el('div','',cg,'comp-item');
+      const ct=el('div','',ci,'comp-top');
+      el('span',item.category,ct);
+      el('span',item.status,ct,'badge-sm '+item.status);
+      const cb=el('div','',ci,'comp-bar');
+      const cf=el('div','',cb,'comp-fill '+item.status);cf.style.width=item.score_pct+'%';
+      el('div',`${item.score_pct}% • ${item.passed} passed / ${item.failed} failed`,ci,'comp-meta');
+    }
+  }
+
+  // Passive discovery & tech profile
+  const disc=s.discovery||{}, tech=s.tech||{};
+  if(disc.internal_count!==undefined||tech.server||tech.powered_by){
+    const det=el('details','',wrap,'box');
+    el('summary','Passive Discovery, Scripts & Technology Profile',det);
+    const g2=el('div','',det,'grid-2');g2.style.marginTop='12px';
+    const d1=el('div','',g2);
+    el('div','Technology & Headers',d1,'sub-label');
+    const tw=el('div','',d1,'tbl-wrap');
+    const tbl=el('table','',tw,'tbl');
+    const rows=[['Page title',disc.title||'—'],['Server',tech.server||'Hidden'],['X-Powered-By',tech.powered_by||'Hidden'],['Content-Type',tech.content_type||'—'],['Cache-Control',tech.cache_control||'—'],['Generators',(tech.generators||[]).join(', ')||'None']];
+    for(const [k,v] of rows){const tr=el('tr','',tbl);el('th',k,tr);el('td',v,tr);}
+    const d2=el('div','',g2);
+    el('div','Asset Inventory (single page)',d2,'sub-label');
+    el('p',`Internal links: ${disc.internal_count||0} • External links: ${disc.external_count||0} • Scripts: ${disc.scripts_total||0} (missing SRI: ${(disc.missing_sri||[]).length}) • Forms: ${(disc.forms||[]).length}`,d2,'note');
+    if((disc.api_endpoints||[]).length){
+      el('div','API paths referenced in HTML:',d2,'sub-label').style.marginTop='10px';
+      const pl=el('div','',d2,'pill-list');
+      for(const ep of disc.api_endpoints)el('span',ep,pl,'chip-url');
+    }
+    if((disc.missing_sri||[]).length){
+      el('div','External scripts missing SRI:',d2,'sub-label').style.marginTop='10px';
+      const pl=el('div','',d2,'pill-list');
+      for(const src of disc.missing_sri)el('span',src,pl,'chip-url');
+    }
+  }
+
+  // Passed checks
+  if(passed.length){
+    const det=el('details','',wrap,'box pass');det.id='passed-details';
+    el('summary',`${passed.length} Passed Security Check${passed.length===1?'':'s'}`,det);
+    const ul=el('ul','',det,'passed-list');
+    for(const item of passed){
+      const li=el('li','',ul);el('span','✓',li,'pass-mark');el('span',item.title,li);
+      if(item.detail)el('span',item.detail,li,'pass-detail');
+    }
+  }
+  el('p','These are limited passive checks. Risk levels are project-defined (not CVSS). No findings does not prove a site is secure.',wrap,'note');
+  renderHistory();
+}
+
+function setHistFilter(level){
+  histFilter=level;
+  document.querySelectorAll('[data-hfilter]').forEach(b=>b.classList.toggle('active',b.dataset.hfilter===level));
+  document.querySelectorAll('[data-kpi]').forEach(b=>b.classList.toggle('active',b.dataset.kpi===level));
+  renderHistory();
+}
+
+function renderHistory(){
+  const ul=$('hist');ul.replaceChildren();
+  const q=histQuery.trim().toLowerCase();
+  const filtered=allScans.filter(s=>(histFilter==='All'||getLevel(s)===histFilter)&&(!q||s.target.toLowerCase().includes(q)));
+  $('hist-count').textContent=`${filtered.length} of ${allScans.length} scan${allScans.length===1?'':'s'}`;
+  if(!filtered.length){el('li',allScans.length?'No scans match this filter.':'No scans yet. Enter an authorized URL above to run your first assessment.',ul,'empty-state');return;}
+  for(const s of filtered){
+    const lvl=getLevel(s);
+    const li=el('li','',ul,'item-row'+(currentScan&&currentScan.id===s.id?' selected':''));
+    const btn=el('button','',li,'hist-main');btn.type='button';
+    btn.onclick=()=>{show(s);$('out').scrollIntoView({behavior:'smooth',block:'start'});};
+    el('span',lvl,btn,'badge-sm '+lvl);
+    const info=el('span','',btn,'hist-info');
+    el('span',s.target,info,'hist-url');
+    el('span',`${s.at}${s.source&&s.source!=='manual'?' • '+s.source:''}`,info,'hist-meta');
+    const sc=el('span','',btn,'hist-score');
+    const mb=el('span','',sc,'mini-bar');const mf=el('span','',mb,'mini-fill '+lvl);mf.style.width=Math.max(4,Math.min(100,s.score))+'%';
+    el('span',`${s.score}/100`,sc,'score-txt');
+    const del=el('button','Delete',li,'btn-danger');del.type='button';
+    del.onclick=async()=>{
+      const r=await fetch('/api/scans/'+s.id,{method:'DELETE'});
+      if(r.ok){if(currentScan&&currentScan.id===s.id){currentScan=null;$('out').replaceChildren();}history();}
+    };
+  }
+}
+
+async function history(){
+  const [list,stats]=await Promise.all([fetch('/api/scans').then(r=>r.json()),fetch('/api/stats').then(r=>r.json())]);
+  allScans=list;
+  $('kpi-total').textContent=String(stats.total_scans||0);
+  $('kpi-avg').textContent=`Avg score ${stats.average_score||0}/100`;
+  $('kpi-high').textContent=String((stats.by_level&&stats.by_level.High)||0);
+  $('kpi-med').textContent=String((stats.by_level&&stats.by_level.Medium)||0);
+  $('kpi-low').textContent=String((stats.by_level&&stats.by_level.Low)||0);
+  updatePortfolioDonut(stats);
+  populateCompareSelects(allScans);
+  loadTrend($('trend-target').value||'All');
+  if(!initialLoaded&&allScans.length){
+    initialLoaded=true;
+    show(allScans[0]);
+  }else{
+    renderHistory();
+  }
+}
+
+// Single vs Batch
+$('mode-single').onclick=()=>{
+  $('mode-single').classList.add('active');$('mode-batch').classList.remove('active');
+  $('single-wrap').style.display='flex';$('batch-wrap').style.display='none';$('u').required=true;
+};
+$('mode-batch').onclick=()=>{
+  $('mode-batch').classList.add('active');$('mode-single').classList.remove('active');
+  $('single-wrap').style.display='none';$('batch-wrap').style.display='block';$('u').required=false;
+};
+
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  const msg=$('msg');setBusy(true);msg.className='msg busy';msg.textContent='Checking TLS, headers, cookies, CORS, passive discovery & templates…';$('batch-out').replaceChildren();
+  try{
+    const r=await fetch('/api/scans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:$('u').value,authorised:$('ok').checked})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Scan failed.');
+    msg.textContent='';msg.className='msg';show(d);history();
+  }catch(err){msg.className='msg';msg.textContent=err.message;}
+  setBusy(false);
+};
+
+$('b-batch').onclick=async()=>{
+  const msg=$('msg'), out=$('batch-out');out.replaceChildren();
+  if(!$('ok').checked){msg.className='msg';msg.textContent='Confirm permission before scanning.';return;}
+  const urls=$('u-batch').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!urls.length){msg.className='msg';msg.textContent='Enter at least one URL.';return;}
+  setBusy(true);$('b-batch').disabled=true;msg.className='msg busy';msg.textContent=`Scanning ${urls.length} target(s)…`;
+  try{
+    const r=await fetch('/api/scans/batch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({urls,authorised:true})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Batch scan failed.');
+    msg.className='msg ok';msg.textContent=`Batch complete: ${d.succeeded}/${d.total} succeeded.`;
+    const tw=el('div','',out,'tbl-wrap');const tbl=el('table','',tw,'tbl');
+    const hr=el('tr','',tbl);['Risk','Target','Score','Action'].forEach(h=>el('th',h,hr));
+    for(const s of d.scans){
+      const tr=el('tr','',tbl);
+      const td0=el('td','',tr);el('span',s.risk_level,td0,'badge-sm '+s.risk_level);
+      el('td',s.target,tr);el('td',`${s.score}/100`,tr);
+      const td3=el('td','',tr);const vb=el('button','View report',td3,'btn btn-sec');vb.type='button';vb.onclick=()=>show(s);
+    }
+    for(const er of d.errors){const tr=el('tr','',tbl);el('td','ERR',tr);el('td',er.url,tr);const td=el('td',er.error,tr);td.colSpan=2;}
+    history();
+  }catch(err){msg.className='msg';msg.textContent=err.message;}
+  setBusy(false);$('b-batch').disabled=false;
+};
+
+document.querySelectorAll('[data-hfilter]').forEach(b=>b.onclick=()=>setHistFilter(b.dataset.hfilter));
+document.querySelectorAll('[data-kpi]').forEach(b=>b.onclick=()=>{setHistFilter(b.dataset.kpi);$('hist-card').scrollIntoView({behavior:'smooth',block:'nearest'});});
+$('hsearch').oninput=()=>{histQuery=$('hsearch').value;renderHistory();};
+
+// Templates
+async function loadTemplates(){
+  const d=await fetch('/api/templates').then(r=>r.json());
+  $('tpl-count').textContent=`${d.builtin.length + d.custom.length} active`;
+  const cu=$('tpl-custom');cu.replaceChildren();
+  if(!d.custom.length)el('li','No custom templates yet.',cu,'note');
+  for(const t of d.custom){
+    const li=el('li','',cu,'item-row');
+    const left=el('div','',li);
+    el('span',t.severity,left,'badge-sm '+(t.severity==='Low'?'Low-sev':t.severity)).style.marginRight='8px';
+    el('strong',t.name,left);
+    el('div',`${t.path} • ${t.match_type} • ${t.match_value||'—'}`,left,'hist-meta');
+    const del=el('button','Delete',li,'btn-danger');del.type='button';
+    del.onclick=async()=>{await fetch('/api/templates/'+t.id,{method:'DELETE'});loadTemplates();};
+  }
+  const bi=$('tpl-builtin');bi.replaceChildren();
+  for(const t of d.builtin){
+    const li=el('li','',bi,'item-row');
+    const left=el('div','',li);
+    el('span',t.severity,left,'badge-sm '+(t.severity==='Low'?'Low-sev':t.severity)).style.marginRight='8px';
+    el('strong',t.name,left);
+    el('div',`${t.path} • ${t.category}`,left,'hist-meta');
+  }
+}
+$('tpl-form').onsubmit=async e=>{
+  e.preventDefault();const m=$('tpl-msg');
+  try{
+    const r=await fetch('/api/templates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      name:$('tpl-name').value,category:$('tpl-cat').value,severity:$('tpl-sev').value,
+      path:$('tpl-path').value,match_type:$('tpl-mt').value,match_value:$('tpl-mv').value,fix:$('tpl-fix').value
+    })});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Could not save.');
+    m.className='msg ok';m.textContent=`Saved "${d.name}". It will run on your next scan.`;$('tpl-form').reset();$('tpl-cat').value='Exposure';loadTemplates();
+  }catch(err){m.className='msg';m.textContent=err.message;}
+};
+
+// Schedules
+async function loadSchedules(){
+  const list=await fetch('/api/schedules').then(r=>r.json());
+  $('sch-count').textContent=`${list.length} monitor${list.length===1?'':'s'}`;
+  const ul=$('sch-list');ul.replaceChildren();
+  if(!list.length){el('li','No scheduled scans yet.',ul,'empty-state');return;}
+  for(const s of list){
+    const li=el('li','',ul,'item-row');
+    const info=el('div','',li,'hist-info');
+    el('span',s.url,info,'hist-url');
+    el('span',`Every ${s.interval_hours}h • ${s.enabled?'Active':'Paused'} • Next: ${s.next_run_at}${s.last_run_at?' • Last: '+s.last_run_at:''}`,info,'hist-meta');
+    const acts=el('div','',li);acts.style.display='flex';acts.style.gap='6px';acts.style.flexWrap='wrap';
+    if(s.last_risk)el('span',s.last_risk,acts,'badge-sm '+s.last_risk);
+    const run=el('button','Run now',acts,'btn btn-sec');run.type='button';
+    run.onclick=async()=>{
+      run.disabled=true;run.textContent='Running…';
+      const r=await fetch(`/api/schedules/${s.id}/run`,{method:'POST'});
+      if(r.ok){const d=await r.json();history();loadSchedules();switchTab('dash');show(d);}else{run.textContent='Failed';}
+    };
+    const tog=el('button',s.enabled?'Pause':'Resume',acts,'btn btn-sec');tog.type='button';
+    tog.onclick=async()=>{await fetch('/api/schedules/'+s.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!s.enabled})});loadSchedules();};
+    const del=el('button','Delete',acts,'btn-danger');del.type='button';
+    del.onclick=async()=>{await fetch('/api/schedules/'+s.id,{method:'DELETE'});loadSchedules();};
+  }
+}
+$('sch-form').onsubmit=async e=>{
+  e.preventDefault();const m=$('sch-msg');
+  try{
+    const r=await fetch('/api/schedules',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:$('sch-url').value,authorised:$('sch-ok').checked,interval_hours:parseInt($('sch-hrs').value,10)||24})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Failed.');
+    m.className='msg ok';m.textContent=`Scheduled ${d.url} every ${d.interval_hours}h.`;$('sch-form').reset();$('sch-hrs').value=24;loadSchedules();
+  }catch(err){m.className='msg';m.textContent=err.message;}
+};
+
+// HTTP Inspector
+$('ins-form').onsubmit=async e=>{
+  e.preventDefault();const m=$('ins-msg'), out=$('ins-out');out.replaceChildren();m.className='msg busy';m.textContent='Sending request…';
+  const headers={};
+  for(const line of $('ins-hdrs').value.split('\n')){
+    const idx=line.indexOf(':');if(idx>0)headers[line.slice(0,idx).trim()]=line.slice(idx+1).trim();
+  }
+  try{
+    const r=await fetch('/api/tools/inspect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:$('ins-url').value,method:$('ins-method').value,headers,authorised:$('ins-ok').checked})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Request failed.');
+    m.textContent='';m.className='msg';
+    const card=el('div','',out,'card');
+    const hd=el('div','',card,'sec-head');
+    el('h2',`${d.method} → HTTP ${d.status}`,hd);
+    const chips=el('div','',hd);chips.style.display='flex';chips.style.gap='6px';chips.style.flexWrap='wrap';
+    el('span',`${d.duration_ms} ms`,chips,'meta-chip');
+    el('span',`${d.body_bytes} bytes`,chips,'meta-chip');
+    if(d.tls&&d.tls.tls_version)el('span',d.tls.tls_version,chips,'meta-chip good');
+    el('div','Security Headers',card,'sub-label');
+    const sp=el('div','',card,'pill-list');
+    for(const [k,v] of Object.entries(d.security_headers||{}))el('span',`${v?'✓':'✗'} ${k}`,sp,'meta-chip '+(v?'good':'warn'));
+    el('div','Response Headers',card,'sub-label').style.marginTop='14px';
+    const tw=el('div','',card,'tbl-wrap');const tbl=el('table','',tw,'tbl');
+    for(const [k,v] of d.headers||[]){const tr=el('tr','',tbl);el('th',k,tr);el('td',v,tr);}
+    if(d.body_preview){el('div',`Body Preview${d.truncated?' (truncated)':''}`,card,'sub-label').style.marginTop='14px';el('pre',d.body_preview,card,'code');}
+  }catch(err){m.className='msg';m.textContent=err.message;}
+};
+
+// Decoder
+$('dec-btn').onclick=async()=>{
+  const m=$('dec-msg');m.textContent='';
+  try{
+    const r=await fetch('/api/tools/codec',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:$('dec-mode').value,text:$('dec-in').value})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Error.');
+    $('dec-out').textContent=d.output;
+  }catch(err){m.className='msg';m.textContent=err.message;}
+};
+$('dec-copy').onclick=()=>{navigator.clipboard.writeText($('dec-out').textContent||'').catch(()=>{});};
+
+// SBOM & Secrets
+$('sbom-file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;$('sbom-name').value=f.name;
+  const reader=new FileReader();reader.onload=()=>{$('sbom-in').value=reader.result;};reader.readAsText(f);
+};
+$('sbom-btn').onclick=async()=>{
+  const m=$('sbom-msg'), out=$('sbom-out');out.replaceChildren();m.textContent='';
+  try{
+    const r=await fetch('/api/tools/sbom',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:$('sbom-name').value,content:$('sbom-in').value,check_cve:$('sbom-cve').checked})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Analysis failed.');
+    lastSbom=d.sbom;$('sbom-dl').disabled=false;
+    const card=el('div','',out,'card');
+    const hd=el('div','',card,'sec-head');
+    el('h2',`Analysis: ${d.filename}`,hd);
+    el('span',`${d.risk_level} Risk`,hd,'risk-pill '+d.risk_level);
+    el('p',`Detected: ${d.detected_type} • Components: ${d.component_count} • Secrets flagged: ${d.secrets.length} • Dependency notes: ${d.dependency_issues.length}`,card,'note');
+    if(d.osv&&d.osv.status!=='skipped'){
+      el('div',`OSV.dev Known Vulnerabilities (${(d.osv.vulnerabilities||[]).length})`,card,'sub-label').style.marginTop='12px';
+      el('p',d.osv.message||'',card,'note');
+      if((d.osv.vulnerabilities||[]).length){
+        const twO=el('div','',card,'tbl-wrap');const tblO=el('table','',twO,'tbl');
+        const hrO=el('tr','',tblO);['ID','Package','Version','Modified','Advisory'].forEach(h=>el('th',h,hrO));
+        for(const v of d.osv.vulnerabilities){
+          const tr=el('tr','',tblO);el('td','',tr).append(el('span',v.id,null,'badge-sm High'));
+          el('td',`${v.package} (${v.ecosystem})`,tr);el('td',v.version,tr);el('td',v.modified||'—',tr);
+          const a=el('a','View on OSV.dev',el('td','',tr));a.href=v.url;a.target='_blank';a.rel='noopener noreferrer';a.style.color='var(--brand-1)';
+        }
+      }
+    }
+    if(d.secrets.length){
+      el('div','Potential Secrets (masked)',card,'sub-label').style.marginTop='12px';
+      const tw=el('div','',card,'tbl-wrap');const tbl=el('table','',tw,'tbl');const hr=el('tr','',tbl);['Severity','Line','Rule','Preview'].forEach(h=>el('th',h,hr));
+      for(const s of d.secrets){const tr=el('tr','',tbl);el('td','',tr).append(el('span',s.severity,null,'badge-sm '+s.severity));el('td',String(s.line),tr);el('td',s.rule,tr);el('td',s.match,tr);}
+    }
+    if(d.dependency_issues.length){
+      el('div','Dependency Hygiene',card,'sub-label').style.marginTop='12px';
+      const tw=el('div','',card,'tbl-wrap');const tbl=el('table','',tw,'tbl');const hr=el('tr','',tbl);['Severity','Finding','Details'].forEach(h=>el('th',h,hr));
+      for(const it of d.dependency_issues){const tr=el('tr','',tbl);el('td','',tr).append(el('span',it.severity,null,'badge-sm '+(it.severity==='Low'?'Low-sev':it.severity)));el('td',it.title,tr);el('td',it.detail,tr);}
+    }
+    if(d.components.length){
+      el('div',`SBOM Components (${d.components.length})`,card,'sub-label').style.marginTop='12px';
+      const tw=el('div','',card,'tbl-wrap');const tbl=el('table','',tw,'tbl');const hr=el('tr','',tbl);['Name','Version','Pinned','PURL'].forEach(h=>el('th',h,hr));
+      for(const c of d.components){const tr=el('tr','',tbl);el('td',c.name,tr);el('td',c.version,tr);el('td',c.pinned?'Yes':'No',tr);el('td',c.purl,tr);}
+    }
+    el('p',d.note,card,'note');
+  }catch(err){m.className='msg';m.textContent=err.message;}
+};
+$('sbom-dl').onclick=()=>{
+  if(!lastSbom)return;
+  const blob=new Blob([JSON.stringify(lastSbom,null,2)],{type:'application/json'});
+  const a=el('a','');a.href=URL.createObjectURL(blob);a.download='webguard-sbom.cdx.json';a.click();URL.revokeObjectURL(a.href);
+};
+
+// CI/CD
+$('ci-form').onsubmit=async e=>{
+  e.preventDefault();const m=$('ci-msg'), pre=$('ci-out');pre.style.display='none';m.className='msg busy';m.textContent='Running CI gate…';
+  try{
+    const r=await fetch('/api/ci/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:$('ci-url').value,authorised:$('ci-ok').checked,fail_on:$('ci-fail').value})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'CI scan failed.');
+    m.className=d.passed?'msg ok':'msg';m.textContent=d.passed?`PASS: ${d.risk_level} risk is below ${d.fail_on} threshold.`:`FAIL: ${d.risk_level} risk meets/exceeds ${d.fail_on} threshold.`;
+    pre.style.display='block';pre.textContent=JSON.stringify(d,null,2);history();
+  }catch(err){m.className='msg';m.textContent=err.message;}
+};
+
+// Initial load happens after session auth completes via initAuth()
+
+// =====================================================================
+// GRC (Governance, Risk & Compliance) UI
+// =====================================================================
+async function loadGrcSnapshot(){
+  try{
+    const d=await fetch('/api/grc/overview').then(r=>r.json());
+    $('snap-risks').textContent=String(d.risks_open||0);
+    $('snap-risk-hi').textContent=`${(d.risks_by_level&&d.risks_by_level.High)||0} High`;
+    $('snap-overdue').textContent=String(d.overdue_count||0);
+    $('snap-ready').textContent=`${d.overall_readiness||0}%`;
+    $('snap-inc').textContent=String(d.incidents_open||0);
+  }catch(_){}
+}
+
+async function loadGrcOverview(){
+  const d=await fetch('/api/grc/overview').then(r=>r.json());
+  $('g-open').textContent=String(d.risks_open||0);
+  $('g-total-sub').textContent=`${d.risks_total||0} total in register`;
+  $('g-overdue').textContent=String(d.overdue_count||0);
+  $('g-ready').textContent=`${d.overall_readiness||0}%`;
+  $('g-ctrl-sub').textContent=`${d.controls_passed||0}/${d.controls_total||0} controls passed`;
+  $('g-pol').textContent=String(d.policies_approved||0);
+  $('g-ven-sub').textContent=`${d.vendors_high||0} high-risk vendor${d.vendors_high===1?'':'s'}`;
+
+  // 5x5 Heat Map
+  const hm=$('grc-heatmap');hm.replaceChildren();
+  const matrix=d.heatmap||[];
+  for(let r=0;r<5;r++){
+    const imp=5-r;
+    el('div',`Imp ${imp}`,hm,'hm-axis');
+    for(let c=0;c<5;c++){
+      const like=c+1, score=imp*like, cnt=(matrix[r]&&matrix[r][c])||0;
+      const cls=score>=15?'hm-high':(score>=6?'hm-med':'hm-low');
+      const cell=el('div','',hm,`hm-cell ${cls}${cnt===0?' hm-zero':''}`);
+      cell.title=`Likelihood ${like} × Impact ${imp} = ${score} (${cnt} open risk${cnt===1?'':'s'})`;
+      el('div',String(cnt),cell);
+      el('span',`${score}`,cell);
+    }
+  }
+  el('div','',hm,'hm-axis');
+  for(let c=1;c<=5;c++)el('div',`L${c}`,hm,'hm-axis');
+
+  // Framework Readiness
+  const fwc=$('grc-frameworks');fwc.replaceChildren();
+  for(const fw of d.frameworks||[]){
+    const st=fw.readiness_pct>=80?'Pass':(fw.readiness_pct>=50?'Partial':'Fail');
+    const item=el('div','',fwc,'comp-item');
+    const top=el('div','',item,'comp-top');
+    el('span',fw.framework,top);
+    el('span',`${fw.readiness_pct}%`,top,'badge-sm '+st);
+    const bar=el('div','',item,'comp-bar');
+    el('div','',bar,'comp-fill '+st).style.width=fw.readiness_pct+'%';
+    el('div',`${fw.pass} pass • ${fw.partial} partial • ${fw.fail} fail (${fw.total} total)`,item,'comp-meta');
+  }
+
+  // Overdue Alerts
+  const ol=$('grc-overdue-list');ol.replaceChildren();
+  if(!(d.overdue_risks||[]).length){el('li','No overdue risk treatments right now.',ol,'empty-state');}
+  for(const r of d.overdue_risks||[]){
+    const li=el('li','',ol,'item-row');
+    const inf=el('div','',li,'hist-info');
+    el('span',r.title,inf,'hist-url');
+    el('span',`Owner: ${r.owner} • Due: ${r.due_date}`,inf,'hist-meta');
+    el('span',`${r.risk_level} (${r.score})`,li,'badge-sm '+r.risk_level);
+  }
+
+  // Audit Log
+  const al=$('grc-audit-log');al.replaceChildren();
+  if(!(d.recent_audit_log||[]).length){el('li','No GRC changes recorded yet.',al,'empty-state');}
+  for(const l of d.recent_audit_log||[]){
+    const li=el('li','',al,'item-row');
+    const inf=el('div','',li,'hist-info');
+    el('span',`${l.action} ${l.entity_type} #${l.entity_id} — ${l.details}`,inf,'hist-url');
+    el('span',`${l.at} • ${l.actor} (${l.role})`,inf,'hist-meta');
+  }
+}
+
+// Risk Register
+function updateRkPreview(){
+  const l=parseInt($('rk-like').value,10), im=parseInt($('rk-imp').value,10), sc=l*im;
+  const lvl=sc>=15?'High':(sc>=6?'Medium':'Low');
+  const p=$('rk-preview');p.className='badge-sm '+lvl;p.textContent=`Score ${sc} • ${lvl}`;
+}
+$('rk-like').onchange=updateRkPreview;$('rk-imp').onchange=updateRkPreview;
+
+async function loadRisks(){
+  const list=await fetch('/api/grc/risks').then(r=>r.json());
+  $('rk-count').textContent=`${list.length} risk${list.length===1?'':'s'}`;
+  const tbl=$('rk-table');tbl.replaceChildren();
+  const hr=el('tr','',tbl);
+  ['Risk','Score','Owner','Treatment','Due','Status','Controls',''].forEach(h=>el('th',h,hr));
+  if(!list.length){const tr=el('tr','',tbl);const td=el('td','No risks logged yet. Add one above or push findings from any scan.',tr);td.colSpan=8;return;}
+  for(const r of list){
+    const tr=el('tr','',tbl);
+    const t0=el('td','',tr);el('strong',r.title,t0);
+    if(r.target)el('div',r.target,t0,'hist-meta');
+    const t1=el('td','',tr);el('span',`${r.risk_level} ${r.score}`,t1,'badge-sm '+r.risk_level);
+    el('div',`L${r.likelihood}×I${r.impact}`,t1,'hist-meta');
+    el('td',r.owner,tr);
+    const t3=el('td','',tr);
+    const ts=el('select','',t3);
+    ['Mitigate','Accept','Transfer','Avoid'].forEach(o=>{const op=el('option',o,ts);if(o===r.treatment)op.selected=true;});
+    ts.onchange=async()=>{await grcFetch('/api/grc/risks/'+r.id,{method:'PATCH',body:JSON.stringify({treatment:ts.value})});loadGrcSnapshot();
+
+};
+    const t4=el('td','',tr);el('span',r.due_date||'—',t4);if(r.overdue)el('span','OVERDUE',t4,'overdue-pill');
+    const t5=el('td','',tr);
+    const ss=el('select','',t5);
+    ['Open','In Progress','Mitigated','Accepted','Closed'].forEach(o=>{const op=el('option',o,ss);if(o===r.status)op.selected=true;});
+    ss.onchange=async()=>{await grcFetch('/api/grc/risks/'+r.id,{method:'PATCH',body:JSON.stringify({status:ss.value})});loadRisks();loadGrcSnapshot();
+
+};
+    const t6=el('td','',tr);const pl=el('div','',t6,'pill-list');
+    (r.control_tags||[]).slice(0,4).forEach(tag=>el('span',tag,pl,'ctrl-tag'));
+    const t7=el('td','',tr);
+    const del=el('button','Delete',t7,'btn-danger');del.type='button';
+    del.onclick=async()=>{await grcFetch('/api/grc/risks/'+r.id,{method:'DELETE'});loadRisks();loadGrcSnapshot();
+
+};
+  }
+}
+$('rk-form').onsubmit=async e=>{
+  e.preventDefault();const m=$('rk-msg');
+  try{
+    const r=await grcFetch('/api/grc/risks',{method:'POST',body:JSON.stringify({
+      title:$('rk-title').value,owner:$('rk-owner').value,target:$('rk-target').value,category:$('rk-cat').value,
+      likelihood:parseInt($('rk-like').value,10),impact:parseInt($('rk-imp').value,10),
+      treatment:$('rk-treat').value,due_date:$('rk-due').value,treatment_plan:$('rk-plan').value
+    })});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Failed.');
+    m.className='msg ok';m.textContent=`Added "${d.title}" (${d.risk_level}, score ${d.score}).`;
+    $('rk-form').reset();$('rk-owner').value='Security Team';$('rk-cat').value='Web Security';updateRkPreview();loadRisks();loadGrcSnapshot();
+  }catch(err){m.className='msg';m.textContent=err.message;}
+};
+
+// Policies
+async function loadPolicies(){
+  const list=await fetch('/api/grc/policies').then(r=>r.json());
+  $('pol-count').textContent=`${list.length} polic${list.length===1?'y':'ies'}`;
+  const ul=$('pol-list');ul.replaceChildren();
+  if(!list.length){el('li','No policies stored yet.',ul,'empty-state');return;}
+  for(const p of list){
+    const li=el('li','',ul,'item-row');li.style.alignItems='flex-start';
+    const inf=el('div','',li,'hist-info');
+    el('span',`${p.title} (v${p.version})`,inf,'hist-url');
+    el('span',`${p.category} • Owner: ${p.owner} • Updated: ${p.updated_at} • Acks: ${p.ack_count}`,inf,'hist-meta');
+    if(p.content)el('div',p.content,inf,'note');
+    if((p.acknowledgements||[]).length){
+      const pl=el('div','',inf,'pill-list');
+      p.acknowledgements.forEach(a=>el('span',`✓ ${a.name} (${a.at})`,pl,'ctrl-tag'));
+    }
+    const acts=el('div','',li);acts.style.display='flex';acts.style.gap='6px';acts.style.flexWrap='wrap';
+    const sel=el('select','',acts);sel.style.width='auto';sel.style.padding='4px 8px';sel.style.fontSize='.78rem';
+    ['Draft','In Review','Approved','Retired'].forEach(st=>{const op=el('option',st,sel);if(st===p.status)op.selected=true;});
+    sel.onchange=async()=>{await grcFetch('/api/grc/policies/'+p.id,{method:'PATCH',body:JSON.stringify({status:sel.value})});loadPolicies();loadGrcSnapshot();
+
+};
+    const ack=el('button','Acknowledge',acts,'btn btn-sec');ack.type='button';
+    ack.onclick=async()=>{await grcFetch(`/api/grc/policies/${p.id}/ack`,{method:'POST',body:JSON.stringify({name:(currentUser&&currentUser.username)||'User'})});loadPolicies();};
+    const del=el('button','Delete',acts,'btn-danger');del.type='button';
+    del.onclick=async()=>{await grcFetch('/api/grc/policies/'+p.id,{method:'DELETE'});loadPolicies();loadGrcSnapshot();
+
+};
+  }
+}
+$('pol-form').onsubmit=async e=>{
+  e.preventDefault();const m=$('pol-msg');
+  try{
+    const r=await grcFetch('/api/grc/policies',{method:'POST',body:JSON.stringify({
+      title:$('pol-title').value,version:$('pol-ver').value,status:$('pol-status').value,
+      category:$('pol-cat').value,owner:$('pol-owner').value,content:$('pol-content').value
+    })});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Failed.');
+    m.className='msg ok';m.textContent=`Saved "${d.title}".`;$('pol-form').reset();$('pol-ver').value='1.0';$('pol-cat').value='Security';$('pol-owner').value='CISO / Lead';loadPolicies();loadGrcSnapshot();
+  }catch(err){m.className='msg';m.textContent=err.message;}
+};
+
+// Controls & Audits
+function renderControls(){
+  const list=allControls.filter(c=>fwFilter==='All'||c.framework===fwFilter);
+  $('ctrl-count').textContent=`${list.length} control${list.length===1?'':'s'}`;
+  const tbl=$('ctrl-table');tbl.replaceChildren();
+  const hr=el('tr','',tbl);['Code','Framework','Control','Owner','Status','Evidence',''].forEach(h=>el('th',h,hr));
+  for(const c of list){
+    const tr=el('tr','',tbl);
+    el('td',c.code,tr);el('td','',tr).append(el('span',c.framework,null,'ctrl-tag'));
+    const t2=el('td','',tr);el('strong',c.name,t2);el('div',c.description,t2,'hist-meta');
+    el('td',c.owner,tr);
+    const t4=el('td','',tr);const st=el('select','',t4);
+    ['Pass','Partial','Fail','Untested'].forEach(o=>{const op=el('option',o,st);if(o===c.status)op.selected=true;});
+    const t5=el('td','',tr);const ev=el('input','',t5);ev.type='text';ev.value=c.evidence_note||'';
+    const t6=el('td','',tr);const sv=el('button','Save',t6,'btn btn-sec');sv.type='button';
+    sv.onclick=async()=>{await grcFetch('/api/grc/controls/'+c.id,{method:'PATCH',body:JSON.stringify({status:st.value,evidence_note:ev.value})});sv.textContent='Saved';setTimeout(()=>sv.textContent='Save',1200);loadControls();loadGrcSnapshot();
+
+};
+  }
+}
+async function loadControls(){allControls=await fetch('/api/grc/controls').then(r=>r.json());renderControls();}
+document.querySelectorAll('[data-fw]').forEach(b=>b.onclick=()=>{
+  fwFilter=b.dataset.fw;document.querySelectorAll('[data-fw]').forEach(x=>x.classList.toggle('active',x===b));renderControls();
+});
+$('ctrl-form').onsubmit=async e=>{
+  e.preventDefault();
+  await grcFetch('/api/grc/controls',{method:'POST',body:JSON.stringify({
+    code:$('ctrl-code').value,framework:$('ctrl-fw').value,name:$('ctrl-name').value,
+    owner:$('ctrl-owner').value,status:$('ctrl-status').value,evidence_note:$('ctrl-ev').value
+  })});
+  $('ctrl-form').reset();$('ctrl-owner').value='SecOps';loadControls();loadGrcSnapshot();
+};
+
+async function loadAudits(){
+  const list=await fetch('/api/grc/audits').then(r=>r.json());
+  const ul=$('aud-list');ul.replaceChildren();
+  if(!list.length){el('li','No audits logged yet.',ul,'note');return;}
+  for(const a of list){
+    const li=el('li','',ul,'item-row');
+    const inf=el('div','',li,'hist-info');
+    el('span',a.title,inf,'hist-url');
+    el('span',`${a.auditor} • ${a.audit_date||'TBD'} • ${a.scope}`,inf,'hist-meta');
+    const acts=el('div','',li);acts.style.display='flex';acts.style.gap='6px';
+    const sel=el('select','',acts);sel.style.width='auto';sel.style.padding='4px 7px';sel.style.fontSize='.78rem';
+    ['Planned','In Progress','Completed'].forEach(st=>{const op=el('option',st,sel);if(st===a.status)op.selected=true;});
+    sel.onchange=async()=>{await grcFetch('/api/grc/audits/'+a.id,{method:'PATCH',body:JSON.stringify({status:sel.value})});};
+    const del=el('button','Delete',acts,'btn-danger');del.type='button';
+    del.onclick=async()=>{await grcFetch('/api/grc/audits/'+a.id,{method:'DELETE'});loadAudits();};
+  }
+}
+$('aud-form').onsubmit=async e=>{
+  e.preventDefault();
+  await grcFetch('/api/grc/audits',{method:'POST',body:JSON.stringify({
+    title:$('aud-title').value,auditor:$('aud-auditor').value,audit_date:$('aud-date').value,
+    status:$('aud-status').value,scope:$('aud-scope').value
+  })});
+  $('aud-form').reset();$('aud-auditor').value='Internal Audit';loadAudits();
+};
+
+// Vendors & Incidents
+async function loadVendors(){
+  const list=await fetch('/api/grc/vendors').then(r=>r.json());
+  const ul=$('ven-list');ul.replaceChildren();
+  if(!list.length){el('li','No vendor assessments yet.',ul,'note');return;}
+  for(const v of list){
+    const li=el('li','',ul,'item-row');
+    const inf=el('div','',li,'hist-info');
+    el('span',v.name,inf,'hist-url');
+    el('span',`${v.category} • Data: ${v.data_access} • Score: ${v.questionnaire_score}/100 • ${v.last_reviewed}`,inf,'hist-meta');
+    const acts=el('div','',li);acts.style.display='flex';acts.style.gap='6px';acts.style.alignItems='center';
+    el('span',v.risk_level,acts,'badge-sm '+v.risk_level);
+    const del=el('button','Delete',acts,'btn-danger');del.type='button';
+    del.onclick=async()=>{await grcFetch('/api/grc/vendors/'+v.id,{method:'DELETE'});loadVendors();loadGrcSnapshot();
+
+};
+  }
+}
+$('ven-form').onsubmit=async e=>{
+  e.preventDefault();
+  await grcFetch('/api/grc/vendors',{method:'POST',body:JSON.stringify({
+    name:$('ven-name').value,category:$('ven-cat').value,data_access:$('ven-data').value,
+    questionnaire_score:parseInt($('ven-score').value,10)||75,notes:$('ven-notes').value
+  })});
+  $('ven-form').reset();$('ven-cat').value='SaaS';$('ven-score').value=75;loadVendors();loadGrcSnapshot();
+};
+
+async function loadIncidents(){
+  const list=await fetch('/api/grc/incidents').then(r=>r.json());
+  const ul=$('inc-list');ul.replaceChildren();
+  if(!list.length){el('li','No incidents logged.',ul,'note');return;}
+  for(const inc of list){
+    const li=el('li','',ul,'item-row');
+    const inf=el('div','',li,'hist-info');
+    el('span',inc.title,inf,'hist-url');
+    el('span',`${inc.reported_at} • Root cause: ${inc.root_cause||'—'} • Action: ${inc.corrective_action||'—'}`,inf,'hist-meta');
+    const acts=el('div','',li);acts.style.display='flex';acts.style.gap='6px';acts.style.alignItems='center';
+    el('span',inc.severity,acts,'badge-sm '+inc.severity);
+    const sel=el('select','',acts);sel.style.width='auto';sel.style.padding='4px 7px';sel.style.fontSize='.78rem';
+    ['Open','Investigating','Contained','Resolved'].forEach(st=>{const op=el('option',st,sel);if(st===inc.status)op.selected=true;});
+    sel.onchange=async()=>{await grcFetch('/api/grc/incidents/'+inc.id,{method:'PATCH',body:JSON.stringify({status:sel.value})});loadIncidents();loadGrcSnapshot();
+
+};
+    const del=el('button','Delete',acts,'btn-danger');del.type='button';
+    del.onclick=async()=>{await grcFetch('/api/grc/incidents/'+inc.id,{method:'DELETE'});loadIncidents();loadGrcSnapshot();
+
+};
+  }
+}
+$('inc-form').onsubmit=async e=>{
+  e.preventDefault();
+  await grcFetch('/api/grc/incidents',{method:'POST',body:JSON.stringify({
+    title:$('inc-title').value,severity:$('inc-sev').value,status:$('inc-status').value,
+    root_cause:$('inc-rc').value,corrective_action:$('inc-ca').value
+  })});
+  $('inc-form').reset();loadIncidents();loadGrcSnapshot();
+
+};
+
+// =====================================================================
+// OSINT (Keyless Passive Recon) & ZAP Baseline Import UI
+// =====================================================================
+async function loadOsintTools(){
+  try{
+    const tools=await fetch('/api/osint/tools').then(r=>r.json());
+    const box=$('osint-tools');box.replaceChildren();
+    for(const [name,info] of Object.entries(tools)){
+      const chip=el('span',`${info.available?'✓':'○'} ${name} (${info.kind})`,box,'meta-chip '+(info.available?'good':''));
+      chip.title=info.note||'';
+    }
+  }catch(_){}
+}
+
+function renderOsintResult(d){
+  const out=$('osint-out');out.replaceChildren();
+  const card=el('div','',out,'card');
+  const hd=el('div','',card,'sec-head');
+  el('h2',`OSINT Report: ${d.domain}`,hd);
+  const acts=el('div','',hd);acts.style.display='flex';acts.style.gap='8px';acts.style.flexWrap='wrap';
+  el('span',`${d.subdomain_count||0} subdomains`,acts,'meta-chip');
+  el('span',`${d.duration_ms||0} ms`,acts,'meta-chip');
+  const hdrBtn=el('button','Scan security headers →',acts,'btn btn-sec');hdrBtn.type='button';
+  hdrBtn.onclick=()=>{$('u').value='https://'+d.domain;switchTab('dash');if($('ok').checked)$('f').requestSubmit();else $('u').focus();};
+  const dkBtn=el('button','Google Dorks →',acts,'btn btn-sec');dkBtn.type='button';
+  dkBtn.onclick=()=>{$('dork-domain').value=d.domain;$('dork-ok').checked=$('osint-ok').checked;$('dork-domain').scrollIntoView({behavior:'smooth',block:'center'});if($('dork-ok').checked)$('dork-form').requestSubmit();};
+
+  const g2=el('div','',card,'grid-2');
+
+  // RDAP / WHOIS
+  const rCol=el('div','',g2);
+  el('div','Domain Ownership (RDAP / WHOIS)',rCol,'sub-label');
+  const rd=d.rdap||{};
+  if(rd.status==='ok'){
+    const tw=el('div','',rCol,'tbl-wrap');const tbl=el('table','',tw,'tbl');
+    const rows=[['Source',rd.source||'—'],['Registrar',rd.registrar||'—'],['Created',rd.created||'—'],['Expires',rd.expires||'—'],['Updated',rd.updated||'—'],['Nameservers',(rd.nameservers||[]).join(', ')||'—'],['Status',(rd.domain_status||[]).join(', ')||'—']];
+    for(const [k,v] of rows){const tr=el('tr','',tbl);el('th',k,tr);el('td',v,tr);}
+  }else{
+    el('p',rd.error||`Status: ${rd.status||'unavailable'}`,rCol,'note');
+  }
+
+  // DNS & Email Security
+  const dCol=el('div','',g2);
+  el('div',`DNS Records (${(d.dns&&d.dns.resolver)||'—'})`,dCol,'sub-label');
+  const em=(d.dns&&d.dns.email_security)||{};
+  const ep=el('div','',dCol,'pill-list');ep.style.marginBottom='8px';
+  el('span',em.spf_present?'✓ SPF record':'✗ No SPF',ep,'meta-chip '+(em.spf_present?'good':'warn'));
+  el('span',em.dmarc_present?`✓ DMARC (${em.dmarc_policy||'present'})`:'✗ No DMARC',ep,'meta-chip '+(em.dmarc_present?'good':'warn'));
+  const tw2=el('div','',dCol,'tbl-wrap');const tbl2=el('table','',tw2,'tbl');
+  const recs=(d.dns&&d.dns.records)||{};
+  for(const [rtype,vals] of Object.entries(recs)){
+    const tr=el('tr','',tbl2);el('th',rtype,tr);el('td',(vals&&vals.length)?vals.join('\n'):'—',tr);
+  }
+
+  // Subdomains & crt.sh
+  const crt=d.crtsh||{};
+  el('div',`Passive Subdomains (${d.subdomain_count||0}) — sources: ${(d.subdomain_sources||[]).join(', ')||'none'}`,card,'sub-label').style.marginTop='16px';
+  if(crt.error)el('p',crt.error,card,'note');
+  if((d.subdomains||[]).length){
+    const pl=el('div','',card,'pill-list');
+    for(const sub of d.subdomains.slice(0,100))el('span',sub,pl,'chip-url');
+  }else{
+    el('p','No subdomains returned by passive sources.',card,'note');
+  }
+
+  if((crt.certificates||[]).length){
+    el('div',`Recent Certificates (${crt.cert_count||0} logged on crt.sh)`,card,'sub-label').style.marginTop='16px';
+    const tw3=el('div','',card,'tbl-wrap');const tbl3=el('table','',tw3,'tbl');
+    const hr=el('tr','',tbl3);['Common Name','Issuer','Valid From','Valid To'].forEach(h=>el('th',h,hr));
+    for(const c of crt.certificates){
+      const tr=el('tr','',tbl3);el('td',c.common_name,tr);el('td',c.issuer,tr);el('td',c.not_before,tr);el('td',c.not_after,tr);
+    }
+  }
+
+  // Optional Manual Commands (Nmap, theHarvester, ZAP baseline)
+  if(d.manual_commands){
+    const det=el('details','',card,'box');det.style.marginTop='14px';
+    el('summary','Optional Manual Commands (Nmap, theHarvester, ZAP Baseline)',det);
+    el('div','Nmap (active — run only with explicit permission)',det,'sub-label').style.marginTop='10px';
+    el('pre',d.manual_commands.nmap,det,'code');
+    el('div','theHarvester (keyless sources)',det,'sub-label');
+    el('pre',d.manual_commands.harvester,det,'code');
+    el('div','OWASP ZAP Baseline (-J report.json, import above)',det,'sub-label');
+    el('pre',d.manual_commands.zap_baseline,det,'code');
+  }
+  el('p',d.note||'',card,'note');
+}
+
+async function loadOsintHistory(){
+  const list=await fetch('/api/osint/history').then(r=>r.json());
+  $('osint-hcount').textContent=`${list.length} report${list.length===1?'':'s'}`;
+  const ul=$('osint-hist');ul.replaceChildren();
+  if(!list.length){el('li','No OSINT lookups saved yet.',ul,'empty-state');return;}
+  for(const item of list){
+    const li=el('li','',ul,'item-row');
+    const btn=el('button','',li,'hist-main');btn.type='button';
+    btn.onclick=()=>{renderOsintResult(item);$('osint-out').scrollIntoView({behavior:'smooth',block:'start'});};
+    el('span',`${item.subdomain_count||0} subs`,btn,'badge-sm Info');
+    const inf=el('span','',btn,'hist-info');
+    el('span',item.domain,inf,'hist-url');
+    el('span',`${item.at} • ${(item.subdomain_sources||[]).join(', ')||'DNS/RDAP'}`,inf,'hist-meta');
+    const del=el('button','Delete',li,'btn-danger');del.type='button';
+    del.onclick=async()=>{await fetch('/api/osint/'+item.id,{method:'DELETE'});loadOsintHistory();};
+  }
+}
+
+$('osint-form').onsubmit=async e=>{
+  e.preventDefault();const m=$('osint-msg'), btn=$('osint-btn');
+  btn.disabled=true;m.className='msg busy';m.textContent='Querying DNS, RDAP/WHOIS, and crt.sh (passive, keyless)…';
+  try{
+    const r=await grcFetch('/api/osint/scan',{method:'POST',body:JSON.stringify({
+      domain:$('osint-domain').value,authorised:$('osint-ok').checked,
+      include_dns:$('os-dns').checked,include_rdap:$('os-rdap').checked,include_crt:$('os-crt').checked
+    })});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'OSINT lookup failed.');
+    m.className='msg ok';m.textContent=`Done in ${d.duration_ms} ms (${d.subdomain_count} subdomains).`;
+    renderOsintResult(d);loadOsintHistory();
+  }catch(err){m.className='msg';m.textContent=err.message;}
+  btn.disabled=false;
+};
+
+$('zap-file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();rd.onload=()=>{$('zap-in').value=rd.result;};rd.readAsText(f);
+};
+$('zap-btn').onclick=async()=>{
+  const m=$('zap-msg');m.textContent='';
+  try{
+    const r=await grcFetch('/api/osint/import-zap',{method:'POST',body:JSON.stringify({content:$('zap-in').value})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Import failed.');
+    m.className='msg ok';m.textContent=`Imported ${d.findings.length} ZAP alert(s) for ${d.target}. Opening on Dashboard…`;
+    await history();switchTab('dash');show(d);
+  }catch(err){m.className='msg';m.textContent=err.message;}
+};
+
+// Google Dorking / Search Exposure Self-Audit
+let dorkCatFilter='All', lastDorks=null;
+function renderDorks(data){
+  lastDorks=data;
+  const out=$('dork-out');out.replaceChildren();
+  const cats=['All',...new Set(data.dorks.map(x=>x.category))];
+  const bar=el('div','',out,'toolbar');
+  cats.forEach(cat=>{
+    const b=el('button',cat,bar,'btn btn-sec'+(dorkCatFilter===cat?' active':''));b.type='button';
+    b.onclick=()=>{dorkCatFilter=cat;renderDorks(data);};
+  });
+  const list=data.dorks.filter(x=>dorkCatFilter==='All'||x.category===dorkCatFilter);
+  for(const item of list){
+    const row=el('div','',out,'item-row');row.style.alignItems='flex-start';
+    const inf=el('div','',row,'hist-info');
+    const hd=el('div','',inf);hd.style.display='flex';hd.style.gap='7px';hd.style.alignItems='center';hd.style.flexWrap='wrap';
+    el('span',item.category,hd,'ctrl-tag');
+    el('strong',item.label,hd);
+    el('pre',item.query,inf,'code').style.padding='7px 10px';
+    el('div',`${item.why} — Fix: ${item.fix}`,inf,'hist-meta');
+    const acts=el('div','',row);acts.style.display='flex';acts.style.gap='6px';acts.style.flexWrap='wrap';
+    const cp=el('button','Copy',acts,'btn btn-sec');cp.type='button';
+    cp.onclick=()=>{navigator.clipboard.writeText(item.query).then(()=>{cp.textContent='Copied!';setTimeout(()=>cp.textContent='Copy',1200);}).catch(()=>{});};
+    const gg=el('a','Google',acts,'btn btn-sec');gg.href=item.links.google;gg.target='_blank';gg.rel='noopener noreferrer';
+    const bg=el('a','Bing',acts,'btn btn-sec');bg.href=item.links.bing;bg.target='_blank';bg.rel='noopener noreferrer';
+    const dg=el('a','DDG',acts,'btn btn-sec');dg.href=item.links.duckduckgo;dg.target='_blank';dg.rel='noopener noreferrer';
+  }
+  el('p',data.note,out,'note');
+}
+
+$('dork-form').onsubmit=async e=>{
+  e.preventDefault();const m=$('dork-msg');m.textContent='';
+  try{
+    const r=await grcFetch('/api/osint/dorks',{method:'POST',body:JSON.stringify({domain:$('dork-domain').value,authorised:$('dork-ok').checked})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Could not generate dorks.');
+    dorkCatFilter='All';
+    m.className='msg ok';m.textContent=`Generated ${d.count} defensive search queries for ${d.domain}.`;
+    renderDorks(d);
+  }catch(err){m.className='msg';m.textContent=err.message;}
+};
+
+$('dc-go').onclick=()=>{
+  const out=$('dc-out');out.replaceChildren();
+  const dom=($('dork-domain').value||'').trim().toLowerCase().replace('https://','').replace('http://','').split('/')[0];
+  const val=($('dc-val').value||'').trim();
+  const op=$('dc-op').value;
+  if(!dom||!val){el('span','Enter both a domain above and a term to build a custom query.',out,'note');return;}
+  const term=op==='phrase'?`"${val}"`:`${op}${val.includes(' ')?`"${val}"`:val}`;
+  const query=`site:${dom} ${term}`;
+  const q=encodeURIComponent(query);
+  el('pre',query,out,'code').style.padding='7px 10px';
+  const acts=el('div','',out);acts.style.display='flex';acts.style.gap='6px';acts.style.flexWrap='wrap';
+  const cp=el('button','Copy',acts,'btn btn-sec');cp.type='button';cp.onclick=()=>navigator.clipboard.writeText(query).catch(()=>{});
+  const gg=el('a','Open in Google',acts,'btn btn-sec');gg.href=`https://www.google.com/search?q=${q}`;gg.target='_blank';gg.rel='noopener noreferrer';
+  const dg=el('a','Open in DuckDuckGo',acts,'btn btn-sec');dg.href=`https://duckduckgo.com/?q=${q}`;dg.target='_blank';dg.rel='noopener noreferrer';
+};
+
+// =====================================================================
+// Authentication, RBAC Users, Hash-Chain Verify, Demo Seed & Compare
+// =====================================================================
+function populateCompareSelects(scans){
+  const bs=$('cmp-base'), ts=$('cmp-target');
+  if(!bs||!ts)return;
+  bs.replaceChildren();ts.replaceChildren();
+  for(const s of scans){
+    const lbl=`#${s.id} ${s.target} (${s.score}/100, ${s.at})`;
+    el('option',lbl,bs).value=String(s.id);
+    el('option',lbl,ts).value=String(s.id);
+  }
+  if(scans.length>=2){bs.selectedIndex=1;ts.selectedIndex=0;}
+}
+
+$('cmp-btn').onclick=async()=>{
+  const out=$('cmp-out');out.replaceChildren();
+  const b=$('cmp-base').value, t=$('cmp-target').value;
+  if(!b||!t){el('p','Run at least two scans to compare.',out,'note');return;}
+  try{
+    const r=await fetch(`/api/scans/compare?base=${encodeURIComponent(b)}&target=${encodeURIComponent(t)}`);
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Compare failed.');
+    const delta=d.score_delta>0?`+${d.score_delta}`:String(d.score_delta);
+    const bar=el('div','',out,'pill-list');bar.style.marginBottom='10px';
+    el('span',`Risk: ${d.risk_change}`,bar,'meta-chip');
+    el('span',`Score delta: ${delta}`,bar,'meta-chip '+(d.score_delta<=0?'good':'bad'));
+    el('span',`New: ${d.new_count}`,bar,'meta-chip '+(d.new_count?'bad':'good'));
+    el('span',`Fixed: ${d.fixed_count}`,bar,'meta-chip good');
+    el('span',`Unchanged: ${d.unchanged_count}`,bar,'meta-chip');
+    for(const [label,items,cls] of [['Fixed',d.fixed_findings,'diff-fixed'],['New',d.new_findings,'diff-new'],['Unchanged',d.unchanged_findings,'diff-same']]){
+      for(const f of items){
+        const row=el('div','',out,'item-row '+cls);
+        el('strong',`[${label}] ${f.title}`,row);
+        el('span',f.severity,row,'badge-sm '+(f.severity==='Low'?'Low-sev':f.severity));
+      }
+    }
+    if(!d.new_count&&!d.fixed_count&&!d.unchanged_count)el('p','Both scans have zero findings.',out,'note');
+  }catch(err){el('p',err.message,out,'msg');}
+};
+
+async function runVerifyChain(targetMsgId){
+  const m=$(targetMsgId);
+  const r=await fetch('/api/grc/audit-log/verify');
+  const d=await r.json();
+  if(d.valid){
+    m.className='msg ok';
+    m.textContent=`Hash chain valid (${d.checked} chained entries verified${d.legacy_unhashed?', '+d.legacy_unhashed+' legacy pre-chain':''}).`;
+  }else{
+    m.className='msg';
+    m.textContent=`TAMPER DETECTED at entry #${d.broken_at}: ${d.reason}`;
+  }
+}
+$('verify-chain-btn').onclick=()=>runVerifyChain('chain-msg');
+$('adm-verify-btn').onclick=()=>runVerifyChain('adm-msg');
+
+$('adm-seed-btn').onclick=async()=>{
+  const m=$('adm-msg');
+  const r=await grcFetch('/api/grc/seed-demo',{method:'POST',body:'{}'});
+  const d=await r.json();
+  if(!r.ok){m.className='msg';m.textContent=d.detail||'Seed failed.';return;}
+  m.className='msg ok';m.textContent=`Demo data added: policies=${d.added.policies}, audits=${d.added.audits}, vendors=${d.added.vendors}, incidents=${d.added.incidents}.`;
+  loadGrcSnapshot();
+};
+
+async function loadUsers(){
+  const m=$('user-msg'), ul=$('user-list');ul.replaceChildren();m.textContent='';
+  const r=await fetch('/api/auth/users');
+  if(!r.ok){el('li','Admin role required to view/manage users.',ul,'note');return;}
+  const list=await r.json();
+  for(const u of list){
+    const li=el('li','',ul,'item-row');
+    const inf=el('div','',li,'hist-info');
+    el('span',u.username,inf,'hist-url');
+    el('span',`Role: ${u.role} • Created: ${u.created_at}`,inf,'hist-meta');
+    const acts=el('div','',li);acts.style.display='flex';acts.style.gap='6px';acts.style.alignItems='center';
+    el('span',u.role,acts,'badge-sm '+(u.role==='Admin'?'High':(u.role==='Risk Manager'?'Medium':(u.role==='Auditor'?'Info':'Low'))));
+    if(!currentUser||u.id!==currentUser.id){
+      const del=el('button','Delete',acts,'btn-danger');del.type='button';
+      del.onclick=async()=>{
+        const dr=await fetch('/api/auth/users/'+u.id,{method:'DELETE'});
+        if(dr.ok)loadUsers();
+      };
+    }
+  }
+}
+
+$('user-form').onsubmit=async e=>{
+  e.preventDefault();const m=$('user-msg');
+  const r=await grcFetch('/api/auth/users',{method:'POST',body:JSON.stringify({username:$('nu-name').value,role:$('nu-role').value,password:$('nu-pass').value})});
+  const d=await r.json();
+  if(!r.ok){m.className='msg';m.textContent=d.detail||'Could not create user.';return;}
+  m.className='msg ok';m.textContent=`Created ${d.username} (${d.role}).`;$('user-form').reset();loadUsers();
+};
+
+function showAuthOverlay(needsSetup){
+  authNeedsSetup=needsSetup;
+  $('auth-overlay').style.display='grid';
+  $('auth-title').textContent=needsSetup?'Create Admin Account':'Sign In to WebGuard';
+  $('auth-sub').textContent=needsSetup?'First-time setup: choose a strong Admin username and password (min 8 chars).':'Enter your account credentials to continue.';
+  $('auth-btn').textContent=needsSetup?'Create Admin & Enter':'Sign in';
+  $('auth-msg').textContent='';
+}
+
+function applySession(data){
+  currentUser=data.user;
+  csrfToken=data.csrf_token;
+  $('auth-overlay').style.display='none';
+  $('me-label').textContent=currentUser.username;
+  $('me-role').textContent=currentUser.role;
+  $('nav-admin').style.display=currentUser.role==='Admin'?'flex':'none';
+  history();
+  loadGrcSnapshot();
+}
+
+$('auth-form').onsubmit=async e=>{
+  e.preventDefault();const m=$('auth-msg');m.textContent='';
+  const endpoint=authNeedsSetup?'/api/auth/setup':'/api/auth/login';
+  const r=await _rawFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({username:$('auth-user').value,password:$('auth-pass').value})});
+  const d=await r.json();
+  if(!r.ok){m.className='msg';m.textContent=d.detail||'Authentication failed.';return;}
+  $('auth-pass').value='';
+  applySession(d);
+};
+
+$('logout-btn').onclick=async()=>{
+  await fetch('/api/auth/logout',{method:'POST'});
+  currentUser=null;csrfToken=null;
+  showAuthOverlay(false);
+};
+
+async function initAuth(){
+  try{
+    const d=await _rawFetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.json());
+    if(d.authenticated){applySession(d);}
+    else{showAuthOverlay(Boolean(d.needs_setup));}
+  }catch(_){showAuthOverlay(false);}
+}
+
+// =====================================================================
+// Risk Score Trend SVG Chart & Security Status Chips
+// =====================================================================
+function svgEl(tag,attrs,parent){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs||{}))e.setAttribute(k,String(v));
+  if(parent)parent.appendChild(e);
+  return e;
+}
+
+async function loadTrend(target){
+  const box=$('trend-chart');if(!box)return;
+  try{
+    const q=target&&target!=='All'?`?target=${encodeURIComponent(target)}`:'';
+    const d=await fetch('/api/scans/trend'+q).then(r=>r.json());
+    const sel=$('trend-target');
+    const prev=sel.value||'All';
+    sel.replaceChildren();el('option','All targets',sel).value='All';
+    for(const t of d.targets||[]){el('option',t,sel).value=t;}
+    sel.value=(d.targets||[]).includes(prev)?prev:'All';
+
+    box.replaceChildren();
+    const pts=d.points||[];
+    if(!pts.length){el('div','No scan data yet to plot a trend.',box,'empty-state');return;}
+
+    const W=760, H=210, padL=38, padR=20, padT=16, padB=28;
+    const maxScore=Math.max(30,...pts.map(p=>p.score));
+    const xStep=pts.length>1?(W-padL-padR)/(pts.length-1):0;
+    const xOf=i=>pts.length>1?padL+i*xStep:(padL+W-padR)/2;
+    const yOf=s=>padT+(H-padT-padB)*(1-Math.min(maxScore,s)/maxScore);
+
+    const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H,role:'img','aria-label':'Risk score trend chart'},box);
+    // Horizontal threshold lines (10=Medium, 25=High)
+    for(const [val,col,lbl] of [[10,'#f59e0b','Med 10'],[25,'#f43f5e','High 25']]){
+      if(val<=maxScore){
+        const y=yOf(val);
+        svgEl('line',{x1:padL,y1:y,x2:W-padR,y2:y,stroke:col,'stroke-dasharray':'5,4','stroke-width':1.1,opacity:0.75},svg);
+        const tx=svgEl('text',{x:4,y:y+3,fill:col,'font-size':9.5,'font-weight':'700'},svg);tx.textContent=lbl;
+      }
+    }
+    svgEl('line',{x1:padL,y1:H-padB,x2:W-padR,y2:H-padB,stroke:'#94a3b8','stroke-width':1},svg);
+    const polyPts=pts.map((p,i)=>`${xOf(i).toFixed(1)},${yOf(p.score).toFixed(1)}`).join(' ');
+    if(pts.length>1){
+      const areaPts=`${xOf(0).toFixed(1)},${H-padB} ${polyPts} ${xOf(pts.length-1).toFixed(1)},${H-padB}`;
+      svgEl('polygon',{points:areaPts,fill:'#4f46e5',opacity:0.12},svg);
+      svgEl('polyline',{points:polyPts,fill:'none',stroke:'#4f46e5','stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+    }
+    for(let i=0;i<pts.length;i++){
+      const p=pts[i], cx=xOf(i), cy=yOf(p.score);
+      const col=p.risk_level==='High'?'#e11d48':(p.risk_level==='Medium'?'#d97706':'#059669');
+      const dot=svgEl('circle',{cx,cy,r:5.2,fill:col,stroke:'#fff','stroke-width':1.8},svg);
+      const tip=svgEl('title',{},dot);tip.textContent=`#${p.id} ${p.target} — ${p.score}/100 (${p.risk_level}) • ${p.at}`;
+      if(pts.length<=14||i===0||i===pts.length-1){
+        const xl=svgEl('text',{x:cx,y:H-10,fill:'#64748b','font-size':9.5,'text-anchor':'middle'},svg);xl.textContent=`#${p.id}`;
+      }
+    }
+  }catch(_){}
+}
+$('trend-target').onchange=()=>loadTrend($('trend-target').value);
+
+async function loadAlertStatus(){
+  const box=$('adm-sec-chips');if(!box)return;
+  try{
+    const d=await fetch('/api/grc/alert-status').then(r=>r.json());
+    box.replaceChildren();
+    el('span',`Login Limit: ${d.login_rate_limit}`,box,'meta-chip good');
+    el('span',d.cookie_secure?'Cookie Secure: ON (HTTPS)':'Cookie Secure: Local HTTP',box,'meta-chip '+(d.cookie_secure?'good':''));
+    el('span',d.webhook_configured?'High-Risk Webhook: Configured':'High-Risk Webhook: Not set (WG_ALERT_WEBHOOK)',box,'meta-chip '+(d.webhook_configured?'good':''));
+  }catch(_){}
+}
+
+initAuth();
+</script>
+</body>
+</html>
