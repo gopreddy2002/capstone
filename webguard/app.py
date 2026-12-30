@@ -30,7 +30,9 @@ from auth import (
     hash_token,
     new_session_tokens,
     record_login_failure,
+    sign_session,
     verify_password,
+    verify_signed_session,
 )
 from grc import (
     CONTROL_STATUSES,
@@ -176,6 +178,9 @@ def db(sql, args=()):
             "CREATE TABLE IF NOT EXISTS sessions("
             "token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, csrf_token TEXT NOT NULL, "
             "created_at REAL NOT NULL, expires_at REAL NOT NULL)"
+        )
+        con.execute(
+            "CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)"
         )
         con.execute(
             "CREATE TABLE IF NOT EXISTS osint_scans("
@@ -381,22 +386,41 @@ def _origin_allowed(origin: str) -> bool:
     return False
 
 
+def _session_secret() -> str:
+    env_key = os.getenv("WG_SECRET_KEY", "").strip()
+    if env_key:
+        return env_key
+    rows = db("SELECT value FROM settings WHERE key='session_secret'")[0]
+    if rows:
+        return rows[0][0]
+    import secrets
+    new_key = secrets.token_hex(32)
+    db("INSERT OR REPLACE INTO settings(key, value) VALUES('session_secret', ?)", (new_key,))
+    return new_key
+
+
 def _get_session_user(token: str):
     if not token:
         return None
+    # 1. Check stateful SQLite session row (supports immediate logout/revocation)
     th = hash_token(token)
     rows = db(
         "SELECT s.token_hash, s.csrf_token, s.expires_at, u.id, u.username, u.role "
         "FROM sessions s JOIN users u ON s.user_id = u.id WHERE s.token_hash=?",
         (th,),
     )[0]
-    if not rows:
-        return None
-    token_hash, csrf_token, expires_at, uid, username, role = rows[0]
-    if time.time() > float(expires_at):
-        db("DELETE FROM sessions WHERE token_hash=?", (token_hash,))
-        return None
-    return {"id": uid, "username": username, "role": role, "csrf_token": csrf_token, "token_hash": token_hash}
+    if rows:
+        token_hash, csrf_token, expires_at, uid, username, role = rows[0]
+        if time.time() > float(expires_at):
+            db("DELETE FROM sessions WHERE token_hash=?", (token_hash,))
+            return None
+        return {"id": uid, "username": username, "role": role, "csrf_token": csrf_token, "token_hash": token_hash}
+    # 2. Fallback: verify HMAC-SHA256 signed stateless token (for multi-instance Vercel serverless)
+    signed = verify_signed_session(_session_secret(), token)
+    if signed:
+        signed["token_hash"] = th
+        return signed
+    return None
 
 
 def _required_role(method: str, path: str) -> str:
@@ -598,7 +622,9 @@ def _send_webhook_alert(result):
 
 
 def _issue_session_response(uid: int, username: str, role: str):
-    raw_tok, tok_hash, csrf, exp = new_session_tokens()
+    _, _, csrf, exp = new_session_tokens()
+    signed_tok = sign_session(_session_secret(), uid, username, role, csrf, exp)
+    tok_hash = hash_token(signed_tok)
     db("INSERT INTO sessions(token_hash, user_id, csrf_token, created_at, expires_at) VALUES(?,?,?,?,?)",
        (tok_hash, uid, csrf, time.time(), exp))
     resp = JSONResponse({
@@ -606,7 +632,7 @@ def _issue_session_response(uid: int, username: str, role: str):
         "user": {"id": uid, "username": username, "role": role},
         "csrf_token": csrf,
     })
-    resp.set_cookie(COOKIE_NAME, raw_tok, httponly=True, samesite="strict", secure=COOKIE_SECURE, max_age=12 * 3600, path="/")
+    resp.set_cookie(COOKIE_NAME, signed_tok, httponly=True, samesite="strict", secure=COOKIE_SECURE, max_age=12 * 3600, path="/")
     return resp
 
 

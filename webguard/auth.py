@@ -110,3 +110,54 @@ def clear_login_failures(ip: str, username: str):
     k = _key(ip, username)
     _failed_attempts.pop(k, None)
     _locked_until.pop(k, None)
+
+
+# HMAC-SHA256 signed stateless session cookies (works across serverless instances)
+import base64 as _b64
+import json as _json
+
+
+def _b64u_enc(data: bytes) -> str:
+    return _b64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _b64u_dec(text: str) -> bytes:
+    pad = "=" * ((4 - len(text) % 4) % 4)
+    return _b64.urlsafe_b64decode(text + pad)
+
+
+def sign_session(secret: str, uid: int, username: str, role: str, csrf_token: str, expires_at: float) -> str:
+    payload = _b64u_enc(_json.dumps({
+        "uid": uid,
+        "username": username,
+        "role": role,
+        "csrf": csrf_token,
+        "exp": int(expires_at),
+    }, separators=(",", ":")).encode("utf-8"))
+    sig = _b64u_enc(hmac.new(secret.encode("utf-8"), payload.encode("ascii"), hashlib.sha256).digest())
+    return f"{payload}.{sig}"
+
+
+def verify_signed_session(secret: str, token: str):
+    """Return session user dict if signature & expiry are valid, else None."""
+    if not secret or not token or "." not in token:
+        return None
+    parts = token.split(".")
+    if len(parts) != 2:
+        return None
+    payload, sig = parts
+    expected_sig = _b64u_enc(hmac.new(secret.encode("utf-8"), payload.encode("ascii"), hashlib.sha256).digest())
+    if not hmac.compare_digest(sig, expected_sig):
+        return None
+    try:
+        data = _json.loads(_b64u_dec(payload).decode("utf-8"))
+    except Exception:
+        return None
+    if time.time() > float(data.get("exp", 0)):
+        return None
+    return {
+        "id": data["uid"],
+        "username": data["username"],
+        "role": data["role"],
+        "csrf_token": data["csrf"],
+    }

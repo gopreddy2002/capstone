@@ -1441,7 +1441,15 @@ window.fetch=(url,opts={})=>{
   if(isApi&&csrfToken&&['POST','PUT','PATCH','DELETE'].includes(method)){
     headers['X-CSRF-Token']=csrfToken;
   }
-  return _rawFetch(url,{...opts,headers,credentials:'same-origin'});
+  return _rawFetch(url,{...opts,headers,credentials:'same-origin'}).then(res=>{
+    if(res.status===401&&isApi&&!url.startsWith('/api/auth/')){
+      currentUser=null;csrfToken=null;
+      $('chat-fab').style.display='none';
+      $('chat-panel').classList.remove('open');
+      initAuth();
+    }
+    return res;
+  });
 };
 function grcFetch(url,opts={}){
   const headers={'Content-Type':'application/json',...(opts.headers||{})};
