@@ -462,6 +462,50 @@ pre.code{
 .mitre-cell.hit-high{border-left:4px solid var(--high-2);background:var(--high-bg)}
 .mitre-cell .mc-id{font-size:.71rem;font-weight:800;color:var(--brand-1);display:flex;justify-content:space-between;gap:4px}
 .mitre-cell .mc-name{font-size:.76rem;line-height:1.28;margin-top:2px;color:var(--fg-soft)}
+
+/* Floating AI Security Chatbot */
+.chat-fab{
+  position:fixed;right:22px;bottom:22px;z-index:90;border:0;border-radius:999px;
+  padding:12px 18px;background:var(--brand-grad);color:#fff;font:700 .9rem inherit;
+  display:none;align-items:center;gap:8px;cursor:pointer;
+  box-shadow:0 10px 28px rgba(79,70,229,0.42);transition:transform .16s ease,filter .16s ease
+}
+.chat-fab:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.chat-fab svg{width:19px;height:19px}
+.chat-panel{
+  position:fixed;right:22px;bottom:78px;z-index:95;width:372px;max-width:calc(100vw - 28px);
+  height:500px;max-height:calc(100vh - 110px);background:var(--card);border:1px solid var(--line-strong);
+  border-radius:16px;box-shadow:0 18px 48px rgba(15,23,42,0.28);display:none;flex-direction:column;overflow:hidden
+}
+.chat-panel.open{display:flex;animation:fadeIn .18s ease}
+.chat-head{
+  background:var(--brand-grad);color:#fff;padding:12px 14px;display:flex;
+  align-items:center;justify-content:space-between;gap:8px
+}
+.chat-head strong{font-size:.94rem;display:block;line-height:1.15}
+.chat-head small{font-size:.72rem;opacity:.88;display:block;margin-top:1px}
+.chat-close{
+  background:rgba(255,255,255,0.18);border:0;color:#fff;border-radius:8px;
+  padding:4px 9px;font-weight:700;cursor:pointer;font-size:.82rem
+}
+.chat-ctx{padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card-alt);display:flex;gap:6px;align-items:center}
+.chat-ctx select{padding:5px 8px;font-size:.76rem;border-radius:7px;flex:1}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;background:var(--bg)}
+.chat-bubble{
+  max-width:86%;padding:9px 12px;border-radius:12px;font-size:.83rem;line-height:1.45;
+  white-space:pre-wrap;word-break:break-word;box-shadow:var(--shadow-sm)
+}
+.chat-bubble.user{align-self:flex-end;background:var(--brand-grad);color:#fff;border-bottom-right-radius:4px}
+.chat-bubble.bot{align-self:flex-start;background:var(--card);color:var(--fg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chat-chips{display:flex;flex-wrap:wrap;gap:5px;padding:7px 10px;border-top:1px solid var(--line);background:var(--card-alt)}
+.chat-chip{
+  border:1px solid var(--line);background:var(--card);color:var(--fg-soft);
+  border-radius:999px;padding:3px 9px;font-size:.71rem;font-weight:600;cursor:pointer
+}
+.chat-chip:hover{border-color:var(--brand-1);color:var(--brand-1)}
+.chat-form{display:flex;gap:7px;padding:9px 10px;border-top:1px solid var(--line);background:var(--card)}
+.chat-form input{flex:1;padding:8px 11px;font-size:.84rem;border-radius:9px}
+@media print{.chat-fab,.chat-panel{display:none !important}}
 .tbl-sm select,.tbl-sm input{padding:5px 7px;font-size:.79rem;border-radius:7px}
 @media(max-width:980px){.grc-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -1330,6 +1374,41 @@ pre.code{
   </main>
 </div>
 
+<!-- FLOATING AI SECURITY CHATBOT -->
+<button id="chat-fab" class="chat-fab" type="button" aria-label="Open AI Security Chatbot">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+  <span>AI Chat</span>
+</button>
+<aside id="chat-panel" class="chat-panel" aria-label="AI Security Chatbot">
+  <div class="chat-head">
+    <div>
+      <strong>WebGuard AI Chatbot</strong>
+      <small id="chat-engine">Offline Decision Engine</small>
+    </div>
+    <div style="display:flex;gap:5px">
+      <button id="chat-clear" class="chat-close" type="button" title="Clear chat">Clear</button>
+      <button id="chat-close" class="chat-close" type="button" title="Close">✕</button>
+    </div>
+  </div>
+  <div class="chat-ctx">
+    <span style="font-size:.72rem;font-weight:700;color:var(--muted)">Context:</span>
+    <select id="chat-scan-ctx" aria-label="Scan context"><option value="">General security</option></select>
+  </div>
+  <div id="chat-msgs" class="chat-msgs"></div>
+  <div class="chat-chips">
+    <button class="chat-chip" type="button" data-cp="What should I fix first?">What to fix first?</button>
+    <button class="chat-chip" type="button" data-cp="Explain my risk score">Risk score?</button>
+    <button class="chat-chip" type="button" data-cp="How do I configure CSP?">Fix CSP</button>
+    <button class="chat-chip" type="button" data-cp="GRC priorities">GRC priorities</button>
+  </div>
+  <form id="chat-form" class="chat-form">
+    <input type="text" id="chat-in" placeholder="Ask about a scan, risk, or fix…" autocomplete="off" required>
+    <button class="btn" id="chat-send" type="submit" style="padding:8px 13px;font-size:.82rem">Send</button>
+  </form>
+</aside>
+
 <script>
 const $=id=>document.getElementById(id);
 let currentScan=null, allScans=[], findingFilter='All', findingQuery='', histFilter='All', histQuery='', lastSbom=null, initialLoaded=false;
@@ -1730,6 +1809,7 @@ async function history(){
   $('kpi-low').textContent=String((stats.by_level&&stats.by_level.Low)||0);
   updatePortfolioDonut(stats);
   populateCompareSelects(allScans);
+  populateChatScans(allScans);
   loadTrend($('trend-target').value||'All');
   if(!initialLoaded&&allScans.length){
     initialLoaded=true;
@@ -2561,6 +2641,8 @@ function applySession(data){
   $('me-label').textContent=currentUser.username;
   $('me-role').textContent=currentUser.role;
   $('nav-admin').style.display=currentUser.role==='Admin'?'flex':'none';
+  $('chat-fab').style.display='inline-flex';
+  loadChatStatus();
   history();
   loadGrcSnapshot();
 }
@@ -2575,9 +2657,11 @@ $('auth-form').onsubmit=async e=>{
   applySession(d);
 };
 
-$('logout-btn').onclick=async()=>{
+  $('logout-btn').onclick=async()=>{
   await fetch('/api/auth/logout',{method:'POST'});
   currentUser=null;csrfToken=null;
+  $('chat-fab').style.display='none';
+  $('chat-panel').classList.remove('open');
   showAuthOverlay(false);
 };
 
@@ -2746,6 +2830,80 @@ $('stix-file').onchange=e=>{
   };
   rd.readAsText(f);
 };
+
+// =====================================================================
+// Floating AI Security Chatbot Widget
+// =====================================================================
+function addChatBubble(text,who){
+  const box=$('chat-msgs');
+  const b=el('div',text,box,'chat-bubble '+who);
+  box.scrollTop=box.scrollHeight;
+  return b;
+}
+
+function populateChatScans(scans){
+  const sel=$('chat-scan-ctx');if(!sel)return;
+  const prev=sel.value;
+  sel.replaceChildren();
+  el('option','General security',sel).value='';
+  for(const s of scans||[]){
+    el('option',`#${s.id} ${s.target} (${s.risk_level})`,sel).value=String(s.id);
+  }
+  if(prev&&scans.some(s=>String(s.id)===prev))sel.value=prev;
+  else if(scans&&scans.length)sel.value=String(scans[0].id);
+}
+
+async function loadChatStatus(){
+  try{
+    const d=await fetch('/api/ai/status').then(r=>r.json());
+    $('chat-engine').textContent=`${d.label} (${d.model})`;
+  }catch(_){}
+}
+
+function seedChatWelcome(){
+  if($('chat-msgs').children.length)return;
+  addChatBubble("Hi! I'm your WebGuard AI Security Advisor. Ask what to fix first, how to harden headers/TLS, MITRE ATT&CK context, or GRC priorities.",'bot');
+}
+
+$('chat-fab').onclick=()=>{
+  const open=$('chat-panel').classList.toggle('open');
+  if(open){seedChatWelcome();populateChatScans(allScans);$('chat-in').focus();}
+};
+$('chat-close').onclick=()=>$('chat-panel').classList.remove('open');
+$('chat-clear').onclick=()=>{$('chat-msgs').replaceChildren();seedChatWelcome();};
+
+async function sendChatPrompt(text){
+  const q=(text||'').trim();if(!q)return;
+  addChatBubble(q,'user');
+  const pending=addChatBubble('Thinking…','bot');
+  $('chat-send').disabled=true;
+  try{
+    if(q.toLowerCase()==='grc priorities'){
+      const r=await grcFetch('/api/ai/analyze-grc',{method:'POST',body:'{}'});
+      const d=await r.json();if(!r.ok)throw new Error(d.detail||'Request failed.');
+      const lines=[`Decision: ${d.decision}`,d.narrative];
+      for(const rec of (d.recommendations||[]).slice(0,4))lines.push(`• [${rec.priority}] ${rec.area}: ${rec.recommendation}`);
+      pending.textContent=lines.join('\n');
+    }else{
+      const sid=parseInt($('chat-scan-ctx').value,10)||null;
+      const r=await grcFetch('/api/ai/ask',{method:'POST',body:JSON.stringify({question:q,scan_id:sid})});
+      const d=await r.json();if(!r.ok)throw new Error(d.detail||'Request failed.');
+      pending.textContent=d.answer;
+      $('chat-engine').textContent=`${d.provider} (${d.model})`;
+    }
+  }catch(err){pending.textContent=err.message;}
+  $('chat-send').disabled=false;
+  $('chat-msgs').scrollTop=$('chat-msgs').scrollHeight;
+}
+
+$('chat-form').onsubmit=e=>{
+  e.preventDefault();
+  const val=$('chat-in').value;$('chat-in').value='';
+  sendChatPrompt(val);
+};
+document.querySelectorAll('.chat-chip').forEach(ch=>{
+  ch.onclick=()=>sendChatPrompt(ch.dataset.cp);
+});
 
 // =====================================================================
 // AI Security Advisor (Multi-Provider LLM + Offline Decision Engine)

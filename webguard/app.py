@@ -70,6 +70,29 @@ from scanner import (
 from tools import analyze_manifest, codec_transform
 
 BASE_DIR = Path(__file__).resolve().parent
+
+
+def _load_dotenv_file(path: Path):
+    """Load simple KEY=VALUE pairs from a gitignored local .env file (never overrides existing env)."""
+    if not path.is_file():
+        return
+    try:
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = val
+    except Exception:
+        pass
+
+
+_load_dotenv_file(BASE_DIR.parent / ".env")
+_load_dotenv_file(BASE_DIR / ".env")
+
 IS_VERCEL = bool(os.getenv("VERCEL"))
 DB_PATH = Path(os.getenv("WG_DB_PATH")) if os.getenv("WG_DB_PATH") else (
     Path("/tmp/webguard.db") if IS_VERCEL else BASE_DIR / "webguard.db"
