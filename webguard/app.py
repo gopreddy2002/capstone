@@ -57,7 +57,10 @@ from scanner import (
 from tools import analyze_manifest, codec_transform
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "webguard.db"
+IS_VERCEL = bool(os.getenv("VERCEL"))
+DB_PATH = Path(os.getenv("WG_DB_PATH")) if os.getenv("WG_DB_PATH") else (
+    Path("/tmp/webguard.db") if IS_VERCEL else BASE_DIR / "webguard.db"
+)
 INDEX_PATH = BASE_DIR / "static" / "index.html"
 
 RISK_COLORS = {
@@ -307,11 +310,37 @@ ALLOWED_HOSTS = {
     for h in os.getenv("WG_ALLOWED_HOSTS", "127.0.0.1:8000,localhost:8000,127.0.0.1,localhost,testserver").split(",")
     if h.strip()
 }
+for _env_host in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL", "RENDER_EXTERNAL_HOSTNAME", "RAILWAY_PUBLIC_DOMAIN"):
+    _hv = (os.getenv(_env_host) or "").strip().lower()
+    if _hv:
+        ALLOWED_HOSTS.add(_hv)
 ALLOWED_ORIGINS = {
     f"http://{h}" for h in ALLOWED_HOSTS
 } | {
     f"https://{h}" for h in ALLOWED_HOSTS
 }
+
+
+def _host_allowed(host: str) -> bool:
+    if not host:
+        return True
+    h = host.strip().lower()
+    if h in ALLOWED_HOSTS:
+        return True
+    if IS_VERCEL and h.endswith(".vercel.app"):
+        return True
+    return False
+
+
+def _origin_allowed(origin: str) -> bool:
+    if not origin:
+        return True
+    o = origin.strip().lower()
+    if o in ALLOWED_ORIGINS:
+        return True
+    if IS_VERCEL and o.startswith("https://") and o.endswith(".vercel.app"):
+        return True
+    return False
 
 
 def _get_session_user(token: str):
@@ -348,11 +377,13 @@ def _required_role(method: str, path: str) -> str:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     _seed_controls()
-    _stop_event.clear()
-    t = threading.Thread(target=_scheduler_loop, daemon=True)
-    t.start()
+    if not IS_VERCEL:
+        _stop_event.clear()
+        t = threading.Thread(target=_scheduler_loop, daemon=True)
+        t.start()
     yield
-    _stop_event.set()
+    if not IS_VERCEL:
+        _stop_event.set()
 
 
 app = FastAPI(title="WebGuard", lifespan=lifespan)
@@ -362,7 +393,7 @@ app = FastAPI(title="WebGuard", lifespan=lifespan)
 async def security_middleware(request: Request, call_next):
     # 1. Host header allowlist (blocks DNS rebinding attacks against 127.0.0.1)
     host = (request.headers.get("host") or "").strip().lower()
-    if host and host not in ALLOWED_HOSTS:
+    if host and not _host_allowed(host):
         return JSONResponse({"detail": "Disallowed Host header."}, status_code=403)
 
     path = request.url.path
@@ -371,7 +402,7 @@ async def security_middleware(request: Request, call_next):
     # 2. Cross-origin Origin check on state-changing requests
     if method in ("POST", "PUT", "PATCH", "DELETE"):
         origin = (request.headers.get("origin") or "").strip().lower()
-        if origin and origin not in ALLOWED_ORIGINS:
+        if origin and not _origin_allowed(origin):
             return JSONResponse({"detail": "Cross-origin request blocked."}, status_code=403)
 
     # 3. Authentication, CSRF & RBAC enforcement on /api/*
@@ -487,7 +518,7 @@ def auth_me(request: Request):
     }
 
 
-COOKIE_SECURE = os.getenv("WG_COOKIE_SECURE") == "1"
+COOKIE_SECURE = os.getenv("WG_COOKIE_SECURE") == "1" or IS_VERCEL
 ALERT_WEBHOOK = os.getenv("WG_ALERT_WEBHOOK", "").strip()
 
 
