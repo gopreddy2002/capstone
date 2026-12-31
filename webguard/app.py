@@ -113,7 +113,7 @@ _stop_event = threading.Event()
 
 
 def db(sql, args=()):
-    con = sqlite3.connect(DB_PATH)
+    con = sqlite3.connect(DB_PATH, timeout=15)
     with con:
         con.execute("CREATE TABLE IF NOT EXISTS scans(id INTEGER PRIMARY KEY, at TEXT, data TEXT)")
         con.execute(
@@ -648,8 +648,11 @@ def auth_setup(req: AuthSetupReq):
     except ValueError as e:
         raise HTTPException(400, str(e))
     now = datetime.now().strftime("%d %b %Y, %H:%M")
-    uid = db("INSERT INTO users(username, password_hash, salt, role, created_at) VALUES(?,?,?,?,?)",
-             (uname, pw_hash, salt, "Admin", now))[1]
+    try:
+        uid = db("INSERT INTO users(username, password_hash, salt, role, created_at) VALUES(?,?,?,?,?)",
+                 (uname, pw_hash, salt, "Admin", now))[1]
+    except sqlite3.IntegrityError:
+        raise HTTPException(403, "Initial setup already completed. Please sign in.")
     _log_audit(uname, "Admin", "SETUP", "User", uid, "Created initial Admin account")
     return _issue_session_response(uid, uname, "Admin")
 

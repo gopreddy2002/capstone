@@ -2656,13 +2656,16 @@ function applySession(data){
 }
 
 $('auth-form').onsubmit=async e=>{
-  e.preventDefault();const m=$('auth-msg');m.textContent='';
+  e.preventDefault();const m=$('auth-msg'), btn=$('auth-btn');m.textContent='';btn.disabled=true;
   const endpoint=authNeedsSetup?'/api/auth/setup':'/api/auth/login';
-  const r=await _rawFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({username:$('auth-user').value,password:$('auth-pass').value})});
-  const d=await r.json();
-  if(!r.ok){m.className='msg';m.textContent=d.detail||'Authentication failed.';return;}
-  $('auth-pass').value='';
-  applySession(d);
+  try{
+    const r=await _rawFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({username:$('auth-user').value,password:$('auth-pass').value})});
+    const d=await r.json();
+    if(!r.ok){m.className='msg';m.textContent=d.detail||'Authentication failed.';btn.disabled=false;return;}
+    $('auth-pass').value='';
+    applySession(d);
+  }catch(_){m.className='msg';m.textContent='Network error. Please try again.';}
+  btn.disabled=false;
 };
 
   $('logout-btn').onclick=async()=>{
